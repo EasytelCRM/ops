@@ -21,7 +21,8 @@
  *
  * Separately, every event on an external call — inbound or outbound, from ringing to hang-up —
  * updates that person's leg in call_legs, which feeds the sales call stats wallboard. A leg
- * that starts with the park retrieve code (*88…) is a park pickup. Internal calls are ignored.
+ * that starts with the park retrieve code (*88…) is a park pickup. Internal calls are ignored,
+ * except that any hang-up ends a leg already being tracked.
  * An inbound leg also records the call queue that rang it, for the queue stats (After Hours).
  *
  * Deployed with verify_jwt off, because Webex cannot send a Supabase token. Instead Webex
@@ -213,7 +214,13 @@ async function recordLeg(ev: CallEvent) {
   // Picking a call up from park: the leg opens dialling the retrieve code, then connects
   // to the original (external) caller.
   const park = direction === 'in' && /^\*88/.test(rp?.number ?? '');
-  if (!external && !park) return;
+  if (!external && !park) {
+    // A hang-up no longer showing the outside caller or the retrieve code (e.g. a park pickup
+    // that found the call gone) still ends a leg we are tracking, or it would sit on the
+    // wallboard as ringing. Only an existing open leg is touched; nothing new is recorded.
+    if (d.eventType === 'disconnected') await endTrackedLeg(d.callId, ev.actorId, d.disconnected);
+    return;
+  }
   const queue = direction === 'in' ? queueOf(d.redirections) : null;
 
   const r = await db.rpc('record_call_leg', {
@@ -230,6 +237,19 @@ async function recordLeg(ev: CallEvent) {
     p_queue_number: queue?.number ?? null,
   });
   if (r.error) console.error('record_call_leg failed', r.error.message);
+}
+
+/** Ends an open call_legs row for this person's leg, if there is one. */
+async function endTrackedLeg(callId: string, personId: string, disconnected: string | undefined) {
+  const r = await db
+    .from('call_legs')
+    .update({ ended_at: disconnected ?? new Date().toISOString() })
+    .eq('webex_call_id', callId)
+    .eq('webex_person_id', personId)
+    .is('ended_at', null)
+    .select('webex_call_id');
+  if (r.error) console.error('call_legs end failed', r.error.message);
+  else if (r.data?.length) console.log(JSON.stringify({ did: 'ended-tracked-leg' }));
 }
 
 /**
