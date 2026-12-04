@@ -1,0 +1,10 @@
+{
+  "name": "qa-import",
+  "private": true,
+  "description": "QA booking task tools: Word doc builder and QA_Inbox plumbing. Not part of the CRM build.",
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "docx": "9.5.1"
+  }
+}

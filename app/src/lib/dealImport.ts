@@ -12,7 +12,7 @@ export type ExtractedDeal = {
   deal_type?: DealType;
   signed_date?: string;
   term_months?: number;
-  /** The rep's name as written on the rate card, e.g. "Mark Youssef". */
+  /** The rep's name as written on the rate card, e.g. "Mark Smith". */
   sales_rep?: string;
   client?: { company?: string; trading_name?: string; abn?: string; phone?: string; email?: string };
   contact?: { name?: string; position?: string; phone?: string; mobile?: string; email?: string };
@@ -28,6 +28,14 @@ export type ExtractedDeal = {
   calls?: { plan?: 'unlimited' | 'allowance'; allowance?: number };
   internet?: { plan?: string; total?: number };
   porting?: { numbers?: string[]; losing_carrier?: string; carrier_account?: string };
+  /** For the install job's description: counted equipment rather than the spoken list. */
+  equipment?: { model?: string; handsets?: number; cordless?: number; other?: string[] };
+  pro_messages?: boolean;
+  trunk_number?: string;
+  apps?: string;
+  /** FTTP, FTTC, FTTN, HFC… */
+  nbn_type?: string;
+  preferred_time?: string;
   /** File names the task wrote into the deal folder. */
   docs?: { booking?: string; notes?: string };
   notes?: string;
@@ -110,7 +118,7 @@ export type ReviewForm = {
 const str = (v: unknown) => (v === undefined || v === null ? '' : String(v));
 export const abnDigits = (v: string | null | undefined) => (v ?? '').replace(/\D/g, '');
 
-/** The rep the paperwork names, by first name, among active sales reps ("Mark Youssef" → Mark). */
+/** The rep the paperwork names, by first name, among active sales reps ("Mark Smith" → Mark). */
 export function matchRep(written: string | undefined, profiles: Profile[]): string {
   const first = (written ?? '').trim().split(/\s+/)[0]?.toLowerCase();
   if (!first) return '';
@@ -126,6 +134,69 @@ export function portingNotes(x: ExtractedDeal): string {
   if (nums.length) lines.push(nums.length > 1 ? 'Numbers porting:' : 'Number porting:', ...nums);
   if (x.porting?.carrier_account)
     lines.push(`${x.porting.losing_carrier || 'Carrier'} account: ${x.porting.carrier_account}`);
+  return lines.join('\n');
+}
+
+export const BRAND_NAME: Record<DealBrand, string> = { easytel: 'Easytel Australia', budget: 'Budget Communications' };
+
+/** A plain phone number with its spaces taken out; anything else (a range "0290585430 – 9") as written. */
+const compactNumber = (n: string) => (/^[\d\s()+]+$/.test(n) ? n.replace(/[\s()]/g, '') : n.trim());
+
+/**
+ * The install job's description, in the layout the team uses. Blanks the technician or
+ * ops fill in later stay as underscores; what the paperwork does not say is N/A.
+ */
+export function jobDescription(x: ExtractedDeal, existingClient: boolean): string {
+  const brand = BRAND_NAME[x.brand === 'budget' ? 'budget' : 'easytel'];
+  const firstName = (x.contact?.name ?? '').trim().split(/\s+/)[0] || '______';
+  const phones = [x.contact?.phone || x.client?.phone, x.contact?.mobile]
+    .filter((p): p is string => !!p && !!p.trim())
+    .map(compactNumber)
+    .filter((p, i, all) => all.indexOf(p) === i);
+  const eq = x.equipment ?? {};
+  const na = (v: string | number | undefined | null) => (v === undefined || v === null || v === '' ? 'N/A' : String(v));
+  const numbers = (x.porting?.numbers ?? []).map(compactNumber).filter(Boolean);
+  const hasInternet = !!x.internet?.plan || !!x.internet?.total;
+
+  const lines = [
+    `This is ${existingClient ? 'an existing' : 'a new'} ${brand} installation`,
+    `Best Site Contact: ${firstName}`,
+    `Phone Number: ${phones.join(' or ') || '______'}`,
+    `Customer preferred time: ${na(x.preferred_time)}`,
+    '',
+    'Job Description: ',
+    `System brand & model: ${na(eq.model)}`,
+    `No. of handsets: ${na(eq.handsets)}`,
+    `No. of cordless phones: ${na(eq.cordless)}`,
+    `Other equipment 1: ${na(eq.other?.[0])}`,
+    `Other equipment 2: ${na(eq.other?.[1])}`,
+    `Pro Messages included: ${x.pro_messages ? 'Yes' : 'No'} `,
+  ];
+  if (x.voice?.kind) {
+    lines.push(
+      '',
+      `${x.voice.kind === 'nec' ? 'NEC' : 'Cisco'} Trunk Details: `,
+      `${x.voice.qty ?? '______'} ${x.voice.kind === 'nec' ? 'Lines' : 'Licenses'}`,
+      `Trunk number: ${x.trunk_number ? compactNumber(x.trunk_number) : '______'}`,
+      `Apps Included: ${na(x.apps)} `,
+    );
+  }
+  lines.push('', 'Porting Numbers: ', ...(numbers.length ? numbers : ['N/A']), '', 'NBN Installation: ');
+  if (hasInternet)
+    lines.push(
+      'NBN to be installed on ______',
+      'Service Transfer to be done on ______',
+      `NBN Speed: ${x.internet?.plan || '_______'}`,
+      'WAN IP: ______',
+      `NBN Type: ${x.nbn_type || '______'}`,
+      'NTD UNI-D Port: ___',
+    );
+  else lines.push('N/A');
+  lines.push(
+    '',
+    `Losing carrier: ${na(x.porting?.losing_carrier)} `,
+    `Account Number: ${x.porting?.carrier_account || (x.porting?.losing_carrier ? '______' : 'N/A')}`,
+  );
   return lines.join('\n');
 }
 
@@ -161,7 +232,7 @@ export function formFromExtracted(x: ExtractedDeal, profiles: Profile[]): Review
     svc_webex: x.voice?.kind === 'webex',
     svc_nec: x.voice?.kind === 'nec',
     svc_internet: !!x.internet?.plan || !!x.internet?.total,
-    job_description: '',
+    job_description: jobDescription(x, false),
 
     // Every new install gets a porting ticket, as the New Installs form does
     addPorting: x.deal_type !== 'renewal' || !!x.porting?.numbers?.length,
@@ -199,7 +270,7 @@ export function phoneKey(v: string | null | undefined): string {
   return d.length >= 8 ? d : '';
 }
 
-/** "Poolsense Australia Pty. Ltd." → "poolsense australia" */
+/** "Acme Plumbing Pty. Ltd." → "acme plumbing" */
 export function nameKey(v: string | null | undefined): string {
   return (v ?? '')
     .toLowerCase()

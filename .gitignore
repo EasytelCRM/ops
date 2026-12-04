@@ -1,2 +1,5 @@
 # The old QA booking call scripts and any deal paperwork: customer data, never committed
 QA_Bookings/
+
+# The QA tools install their own packages
+tools/qa-import/node_modules/

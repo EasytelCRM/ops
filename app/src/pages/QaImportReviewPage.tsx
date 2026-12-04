@@ -15,6 +15,7 @@ import {
   findMatches,
   fmtMoney,
   formFromExtracted,
+  jobDescription,
   HARDWARE_LABEL,
   money,
   nameKey,
@@ -88,6 +89,7 @@ export function QaImportReviewPage() {
       f.clientMode = 'existing';
       f.clientId = top.client.id;
     }
+    f.job_description = jobDescription(x, f.clientMode === 'existing');
     setForm(f);
     setLoadedAt(imp.updated_at);
     setErrors([]);
@@ -100,6 +102,14 @@ export function QaImportReviewPage() {
 
   const set = <K extends keyof ReviewForm>(k: K, v: ReviewForm[K]) => setForm((f) => (f ? { ...f, [k]: v } : f));
   const patch = (p: Partial<ReviewForm>) => setForm((f) => (f ? { ...f, ...p } : f));
+
+  // "a new" / "an existing installation" follows the client choice, until someone edits the text
+  const setClientMode = (m: ReviewForm['clientMode']) =>
+    setForm((f) => {
+      if (!f) return f;
+      const untouched = f.job_description === jobDescription(x, f.clientMode === 'existing');
+      return { ...f, clientMode: m, job_description: untouched ? jobDescription(x, m === 'existing') : f.job_description };
+    });
 
   // An existing client: point the install at its matching (or primary) site, and skip
   // adding a contact it already has. Once per chosen client, so later edits stick.
@@ -165,7 +175,8 @@ export function QaImportReviewPage() {
       : [];
 
   const pickClient = (cid: string) => {
-    patch({ clientMode: 'existing', clientId: cid });
+    setClientMode('existing');
+    set('clientId', cid);
     setClientSearch('');
   };
 
@@ -365,7 +376,7 @@ export function QaImportReviewPage() {
                       key={m}
                       type="button"
                       className={`filter-btn${form.clientMode === m ? ' active' : ''}`}
-                      onClick={() => set('clientMode', m)}
+                      onClick={() => setClientMode(m)}
                     >
                       {m === 'new' ? 'New client' : 'Existing client'}
                     </button>
@@ -513,14 +524,27 @@ export function QaImportReviewPage() {
                 {check('svc_nec', 'NEC')}
                 {check('svc_internet', 'Internet')}
               </div>
-              <Field label="Description">
+              <div className="form-group">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <label className="lbl">Description</label>
+                  <button
+                    type="button"
+                    className="btn btn-sm"
+                    style={{ marginBottom: 4 }}
+                    title="Replace the description with a fresh one from the paperwork"
+                    onClick={() => set('job_description', jobDescription(x, form.clientMode === 'existing'))}
+                  >
+                    <i className="ti ti-refresh" /> Rebuild from paperwork
+                  </button>
+                </div>
                 <textarea
                   className="fi"
-                  rows={2}
+                  rows={18}
+                  style={{ fontFamily: 'inherit' }}
                   value={form.job_description}
                   onChange={(e) => set('job_description', e.target.value)}
                 />
-              </Field>
+              </div>
             </Section>
 
             <Section title="Porting ticket" icon="ti-phone-outgoing" action={check('addPorting', 'Log a porting ticket')}>
