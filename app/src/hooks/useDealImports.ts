@@ -18,7 +18,7 @@ export function useDealImports(enabled = true) {
   });
 }
 
-/** When the QA booking task last scanned QA_Inbox (null before its first scan). Admin and ops. */
+/** When the QA booking task last scanned !NewDeals (null before its first scan). Admin and ops. */
 export function useQaInboxStatus() {
   return useQuery({
     queryKey: ['qaInboxStatus'],

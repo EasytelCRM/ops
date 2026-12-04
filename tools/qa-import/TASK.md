@@ -7,7 +7,7 @@ call script and a notes doc into the folder, and the deal goes onto the CRM's re
 checks every deal in the CRM before anything is saved, so when unsure, leave a value out and say so
 in a check rather than guess.
 
-- Inbox: `%USERPROFILE%\Easytel\Operations - Documents\QA_Inbox`
+- Inbox: `%USERPROFILE%\Easytel\Operations - Documents\General\!NewDeals`
 - Tools: `C:\Claude Projects\EasytelCRM\tools\qa-import` (run them with `node`, full paths)
 - Readings: `%USERPROFILE%\.easytel\qa-import\readings\<folder>.json` (create the folder if missing)
 
@@ -16,7 +16,7 @@ in a check rather than guess.
 1. **Never copy bank or card details anywhere**: the Direct Debit page's BSB, bank account number,
    account name, card number or expiry. Skip that page. (The losing carrier's *phone account number*
    on the Billing application is wanted: it goes in `porting.carrier_account`.)
-2. Only touch the QA inbox. Never open `QA_Inbox\Done`, the client archive, or any other folder.
+2. Only touch the QA inbox. Never open `!NewDeals\Done`, the client archive, or any other folder.
    Never rename, edit or delete the paperwork. The tools write the docs and move folders; you don't.
 3. Reach the CRM only through `inbox.js`. Do not use any database connector or other tool to change CRM data.
 4. If a step fails, report it and go on to the next folder. Don't retry more than once.
@@ -27,7 +27,7 @@ in a check rather than guess.
    (moves deals already saved in the CRM to Done; a "problems" entry usually means a doc is open in Word)
 2. `node "C:\Claude Projects\EasytelCRM\tools\qa-import\inbox.js" scan`
    If `todo` is empty and `move` moved nothing and reported no problems, stop here: reply only
-   "Nothing new in QA_Inbox." and archive the run's session (the scheduled task's prompt says how).
+   "Nothing new in !NewDeals." and archive the run's session (the scheduled task's prompt says how).
    Do not read anything. Runs every 15 minutes, so most runs end here.
 3. For each folder in `todo`:
    1. Read every file listed in its `files` (PDFs page by page if long; skip the Direct Debit page).

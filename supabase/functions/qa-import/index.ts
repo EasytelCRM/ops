@@ -1,7 +1,7 @@
 /**
  * The QA booking task's one way into the CRM.
  *
- * An hourly Claude task on Ray's PC reads new deal folders in QA_Inbox, writes the QA booking
+ * An hourly Claude task on Ray's PC reads new deal folders in !NewDeals, writes the QA booking
  * docs, and posts what it read here. Nothing it sends goes live: each deal lands in
  * deal_imports as "pending" until admin or ops review it in the CRM and save it (import_deal,
  * under their own permissions) or reject it.
@@ -10,7 +10,7 @@
  *   known    folders already read, with their file signatures (so unchanged folders are skipped)
  *   submit   add a deal, or replace the reading of one still waiting / rejected
  *   to_move  saved deals whose folder is still in the inbox
- *   moved    record that a folder was moved to QA_Inbox\Done
+ *   moved    record that a folder was moved to !NewDeals\Done
  * It cannot read clients, save deals, or change anything staff have saved.
  *
  * Deployed with verify_jwt off: the task has no Supabase login. Instead it sends its key in the

@@ -3,15 +3,15 @@
  * The QA booking task's plumbing, so the scheduled Claude run only does the reading.
  *
  *   node inbox.js scan
- *       Deal folders in QA_Inbox that need reading: new, or changed since they were read
- *       (and not saved yet). Prints JSON. Never looks inside QA_Inbox\Done or anywhere else.
+ *       Deal folders in !NewDeals that need reading: new, or changed since they were read
+ *       (and not saved yet). Prints JSON. Never looks inside !NewDeals\Done or anywhere else.
  *
  *   node inbox.js finish <folder name> <reading.json>
  *       Writes the two QA docs into the folder (build-docs.js), refuses anything that looks
  *       like bank or card details, then posts the reading to the CRM's waiting list.
  *
  *   node inbox.js move
- *       Moves every folder whose deal has been saved in the CRM to QA_Inbox\Done.
+ *       Moves every folder whose deal has been saved in the CRM to !NewDeals\Done.
  *
  * Talks to the CRM only through the qa-import Edge Function, with the key in
  * %USERPROFILE%\.easytel\qa-import.key (never in the repo). QA_INBOX overrides the inbox path.
@@ -21,7 +21,7 @@ const os = require('os');
 const path = require('path');
 const { build } = require('./build-docs');
 
-const INBOX = process.env.QA_INBOX || path.join(os.homedir(), 'Easytel', 'Operations - Documents', 'QA_Inbox');
+const INBOX = process.env.QA_INBOX || path.join(os.homedir(), 'Easytel', 'Operations - Documents', 'General', '!NewDeals');
 const DONE = path.join(INBOX, 'Done');
 const URL = 'https://leppwkkzuscdobqehhts.supabase.co/functions/v1/qa-import';
 const KEY_FILE = path.join(os.homedir(), '.easytel', 'qa-import.key');

@@ -47,7 +47,7 @@ function InboxChecked() {
     return (
       <span
         className="badge badge-amber"
-        title="The QA task checks QA_Inbox every 15 minutes, 9am–4pm on weekdays. It runs on one PC, which may be off or asleep. New deals will come through once it's back."
+        title="The QA task checks !NewDeals every 15 minutes, 9am–4pm on weekdays. It runs on one PC, which may be off or asleep. New deals will come through once it's back."
       >
         <i className="ti ti-alert-triangle" /> Inbox not checked since {when}
       </span>
@@ -60,7 +60,7 @@ function InboxChecked() {
 }
 
 /**
- * Deals the QA booking task read from QA_Inbox. Each one waits here until admin or
+ * Deals the QA booking task read from !NewDeals. Each one waits here until admin or
  * ops check it against the paperwork and save it to the CRM, or reject it.
  */
 export function QaImportsPage() {
@@ -167,7 +167,7 @@ export function QaImportsPage() {
                 : isLoading
                   ? 'Loading...'
                   : filter === 'pending'
-                    ? 'Nothing waiting. New deals in QA_Inbox are read every 15 minutes, 9am–4pm on weekdays.'
+                    ? 'Nothing waiting. New deals in !NewDeals are read every 15 minutes, 9am–4pm on weekdays.'
                     : 'Nothing here.'}
             </p>
           </div>

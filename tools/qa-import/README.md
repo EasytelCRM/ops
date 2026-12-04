@@ -4,10 +4,10 @@ Turns new deal paperwork into a QA booking call script and a CRM review entry. R
 not in the CRM build (`deploy.yml` only builds `app/`).
 
 **How it works.** Staff drop each new deal into its own folder in
-`Operations - Documents\QA_Inbox`. A Claude desktop scheduled task ("QA booking inbox", weekdays
+`Operations - Documents\General\!NewDeals`. A Claude desktop scheduled task ("QA booking inbox", weekdays
 9am–4pm, every 15 minutes; empty runs archive themselves) follows [TASK.md](TASK.md):
 
-1. `inbox.js move`: deals saved in the CRM go to `QA_Inbox\Done`.
+1. `inbox.js move`: deals saved in the CRM go to `!NewDeals\Done`.
 2. `inbox.js scan`: lists only new folders, or folders whose paperwork changed since they were read
    (and not saved). Nothing else is ever opened.
 3. Claude reads the paperwork into a reading (`extracted` + `checks`, the `ExtractedDeal` shape in

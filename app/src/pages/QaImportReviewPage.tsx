@@ -252,7 +252,7 @@ export function QaImportReviewPage() {
               {imp.client_name || '(no name read)'}
             </div>
             <div className="profile-sub" style={{ textAlign: 'left' }}>
-              <i className="ti ti-folder" /> QA_Inbox\{imp.folder}
+              <i className="ti ti-folder" /> !NewDeals\{imp.folder}
             </div>
             <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
               <ImportStatusBadge imp={imp} />

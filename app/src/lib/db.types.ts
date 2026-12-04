@@ -334,7 +334,7 @@ export type Deal = {
 export type DealImportStatus = 'pending' | 'saved' | 'rejected';
 
 /**
- * A deal the QA booking task read from a QA_Inbox folder. Rows arrive only through the
+ * A deal the QA booking task read from a !NewDeals folder. Rows arrive only through the
  * qa-import Edge Function; staff change them only with import_deal() / reject_deal_import().
  * `extracted` is an ExtractedDeal and `checks` a DealCheck[] (lib/dealImport.ts).
  */
@@ -352,13 +352,13 @@ export type DealImport = {
   deal_id: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
-  /** When the task moved the folder to QA_Inbox\Done. */
+  /** When the task moved the folder to !NewDeals\Done. */
   moved_at: string | null;
   received_at: string;
   updated_at: string;
 };
 
-/** One row (id 1): when the QA booking task last scanned QA_Inbox. Written by the scan only. */
+/** One row (id 1): when the QA booking task last scanned !NewDeals. Written by the scan only. */
 export type QaInboxStatus = {
   id: number;
   last_checked_at: string;
