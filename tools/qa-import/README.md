@@ -5,7 +5,7 @@ not in the CRM build (`deploy.yml` only builds `app/`).
 
 **How it works.** Staff drop each new deal into its own folder in
 `Operations - Documents\QA_Inbox`. A Claude desktop scheduled task ("QA booking inbox", weekdays
-7am–6pm, hourly) follows [TASK.md](TASK.md):
+9am–4pm, hourly) follows [TASK.md](TASK.md):
 
 1. `inbox.js move`: deals saved in the CRM go to `QA_Inbox\Done`.
 2. `inbox.js scan`: lists only new folders, or folders whose paperwork changed since they were read

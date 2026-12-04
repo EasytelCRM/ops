@@ -53,6 +53,10 @@ function scriptLines(reading) {
   const mode = hw.mode || 'none';
   const renewal = x.deal_type === 'renewal';
   const airtime = x.deal_type === 'airtime';
+  // No install booking on this call: Airtime books once the port date is known, and a renewal
+  // with no new hardware has nothing to install (so no training either)
+  const nothingToInstall = renewal && mode === 'none';
+  const noBooking = airtime || nothingToInstall;
 
   // A value from the paperwork, or a yellow gap the caller fills in
   const v = (value, gap) => (has(value) ? { b: String(value).trim() } : { fill: gap });
@@ -83,7 +87,9 @@ function scriptLines(reading) {
   L.push(['Hi, is ', first, ' there please? It\'s ', { fill: '[Agent]' }, ' from ', { b: brand }, '.']);
   L.push([
     'Hi ', first, ', how are you today? I\'m calling about the agreement you signed with ', rep,
-    '. I\'d love to run through a few details with you and get your installation booked in. Is now a good time?',
+    nothingToInstall
+      ? '. I\'d love to run through a few details with you. Is now a good time?'
+      : '. I\'d love to run through a few details with you and get your installation booked in. Is now a good time?',
   ]);
   L.push(['Before we start, just so you know, this call is recorded for quality and training purposes.']);
 
@@ -193,8 +199,8 @@ function scriptLines(reading) {
       'Do you have an IT provider? If so, it\'s a good idea to let them know you\'re getting a new NBN connection and router. And if you use your own router or firewall, it\'d be great to have them available on the day, on site or over the phone, so everything goes smoothly.',
     ]);
 
-  // 8. Booking (skipped for Airtime: booked once the port date is known)
-  if (!airtime) {
+  // 8. Booking (skipped for Airtime and for a renewal with no new hardware)
+  if (!noBooking) {
     L.push([
       hasVoice || mode !== 'none'
         ? 'Now let\'s get your installation booked in. It\'s best to have everyone who\'ll be using the phones there on the day, as our technician will run a training session on how to use them.'
@@ -205,10 +211,10 @@ function scriptLines(reading) {
   }
 
   // 9. Close
-  L.push(['Before I let you go, can I just confirm the installation address is ', v(x.site && x.site.address, '[Site address]'), '?']);
+  L.push(['Before I let you go, can I just confirm ', nothingToInstall ? 'your site address' : 'the installation address', ' is ', v(x.site && x.site.address, '[Site address]'), '?']);
   L.push([
     'I\'ll send a welcome email to ', v(contact.email || client.email, '[Email]'),
-    ` with a summary of everything we've covered${airtime ? '' : ' and your booking details'}. If you have any questions or concerns in the meantime, please feel free to give us a call, or you're welcome to contact `,
+    ` with a summary of everything we've covered${noBooking ? '' : ' and your booking details'}. If you have any questions or concerns in the meantime, please feel free to give us a call, or you're welcome to contact `,
     rep, ' directly.',
   ]);
   if (renewal) L.push(['Thanks again, ', first, '. We really appreciate you continuing with ', { b: brand }, '.']);
@@ -226,6 +232,8 @@ function builderChecks(reading) {
     out.push({ label: 'IT line:', detail: 'left out because this is a renewal. If their NBN is new or changing, add the IT provider question from the master script.' });
   if (x.deal_type === 'airtime')
     out.push({ label: 'Booking:', detail: 'Airtime, so no install booking on this call. Book the technician once the port date is known.' });
+  else if (x.deal_type === 'renewal' && (!x.hardware || !x.hardware.mode || x.hardware.mode === 'none'))
+    out.push({ label: 'Booking:', detail: 'renewal with no new hardware, so no install booking or training on this call.' });
   return out;
 }
 
