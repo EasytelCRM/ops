@@ -11,6 +11,7 @@ import {
 import type { Client, ClientContact } from '../../lib/db.types';
 import { sitePlaceholder, suggestSiteName } from '../../lib/siteName';
 import { clientName, clientNameMatches } from '../../lib/clientName';
+import { abnDigits } from '../../lib/dealImport';
 import { isActiveStaff } from '../../lib/roles';
 import { useProfiles } from '../../hooks/useClients';
 import { useToast } from '../../state/ToastProvider';
@@ -62,6 +63,7 @@ export function ClientModal({
   const [loading, setLoading] = useState(isEdit);
   const [company, setCompany] = useState('');
   const [tradingName, setTradingName] = useState('');
+  const [abn, setAbn] = useState('');
   const [acct, setAcct] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -129,6 +131,7 @@ export function ClientModal({
       origContacts.current = list;
       setCompany(c.company ?? '');
       setTradingName(c.trading_name ?? '');
+      setAbn(c.abn ?? '');
       setAcct(c.account_number ?? '');
       setPhone(c.phone ?? '');
       setEmail(c.email ?? '');
@@ -184,6 +187,9 @@ export function ClientModal({
       ? allClients.filter((c) => c.id !== id && clientNameMatches(c, suggestText)).slice(0, 6)
       : [];
 
+  /** Blank, or 11 digits once spaces are taken out ("52 689 798 570"). */
+  const abnOk = [0, 11].includes(abnDigits(abn).length);
+
   const nextAcctNumber = async () => {
     const { data, error } = await sb.rpc('next_account_number', { series });
     if (error) throw error;
@@ -193,6 +199,7 @@ export function ClientModal({
   const submitAdd = async () => {
     const name = company.trim();
     if (!name) return toast('Entity name is required', 'warn');
+    if (!abnOk) return toast('An ABN has 11 digits', 'warn');
     const acctNum = acct.trim();
     // A filled-in number is re-checked at save time: someone may have added a client since the form opened
     const shownAcct = acctNum;
@@ -204,6 +211,7 @@ export function ClientModal({
     const payload: Record<string, unknown> = {
       company: name,
       trading_name: tradingName.trim() || null,
+      abn: abnDigits(abn) || null,
       account_number: acctNum || null,
       hardware_only: hardwareOnly,
       phone: phone.trim(),
@@ -266,9 +274,11 @@ export function ClientModal({
       return toast('Account number already in use', 'error');
     if (cancelled && !cancelledDate) return toast('Cancelled date is required', 'warn');
     if (!company.trim()) return toast('Entity name is required', 'warn');
+    if (!abnOk) return toast('An ABN has 11 digits', 'warn');
     const payload = {
       company: company.trim(),
       trading_name: tradingName.trim() || null,
+      abn: abnDigits(abn) || null,
       account_number: acctNum || null,
       hardware_only: hardwareOnly,
       phone: phone.trim(),
@@ -450,6 +460,18 @@ export function ClientModal({
             {suggestFor === 'trading' && suggestBox}
           </div>
         </div>
+      </div>
+
+      <div className="form-group">
+        <label className="lbl">ABN</label>
+        <input
+          className="fi"
+          value={abn}
+          placeholder="11 digits"
+          inputMode="numeric"
+          onChange={(e) => setAbn(e.target.value)}
+          style={abnOk ? undefined : { borderColor: 'var(--red)' }}
+        />
       </div>
 
       <div className="form-row">

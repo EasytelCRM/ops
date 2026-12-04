@@ -92,6 +92,9 @@ export function ProfileCard({
       <Pf icon="ti-hash" label="Account number">
         {client.account_number}
       </Pf>
+      <Pf icon="ti-id" label="ABN">
+        {client.abn ? client.abn.replace(/^(\d{2})(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3 $4') : null}
+      </Pf>
       <Pf icon="ti-phone" label="Phone">
         {client.phone}
       </Pf>

@@ -14,8 +14,10 @@ import { PortingTab } from '../components/clients/tabs/PortingTab';
 import { ComplaintsTab } from '../components/clients/tabs/ComplaintsTab';
 import { SitesTab } from '../components/clients/tabs/SitesTab';
 import { CallsTab } from '../components/clients/tabs/CallsTab';
+import { DealsTab } from '../components/clients/tabs/DealsTab';
+import { useClientDeals } from '../hooks/useDealImports';
 
-type Tab = 'notes' | 'jobs' | 'creds' | 'porting' | 'complaints' | 'sites' | 'calls';
+type Tab = 'notes' | 'jobs' | 'deals' | 'creds' | 'porting' | 'complaints' | 'sites' | 'calls';
 
 export function ClientProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -26,6 +28,8 @@ export function ClientProfilePage() {
   // The Webex call log is admins and ops only (RLS enforces it; this only hides the tab)
   const canSeeCalls = isAdminOrOps(profile);
   const { data: calls = [] } = useClientCalls(id, canSeeCalls);
+  // Deals are admins and ops only too
+  const { data: deals = [] } = useClientDeals(id, canSeeComplaints);
   const { openClientModal, openSiteModal, deleteClient, deleteSite, setPrimarySite } = useClientActions();
   const { deleteJob, deletePorting, deleteComplaint } = useRecordDeletes(id);
   const [tab, setTab] = useState<Tab>('notes');
@@ -43,6 +47,9 @@ export function ClientProfilePage() {
   const tabs: { k: Tab; icon: string; label: string; count?: number }[] = [
     { k: 'notes', icon: 'ti-notes', label: 'Notes', count: notes.length },
     { k: 'jobs', icon: 'ti-tool', label: 'Jobs', count: data.jobs.length },
+    ...(canSeeComplaints
+      ? [{ k: 'deals' as Tab, icon: 'ti-file-certificate', label: 'Deals', count: deals.length }]
+      : []),
     { k: 'creds', icon: 'ti-lock', label: 'Credentials' },
     { k: 'porting', icon: 'ti-phone-outgoing', label: 'Porting', count: data.ports.length },
     ...(canSeeComplaints
@@ -97,6 +104,11 @@ export function ClientProfilePage() {
           <div style={panel('jobs')}>
             <JobsTab jobs={data.jobs} clientId={data.client.id} onDelete={(jid) => void deleteJob(jid)} />
           </div>
+          {canSeeComplaints && (
+            <div style={panel('deals')}>
+              <DealsTab deals={deals} />
+            </div>
+          )}
           <div style={panel('porting')}>
             <PortingTab
               ports={data.ports}

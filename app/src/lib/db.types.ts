@@ -61,6 +61,8 @@ export type Client = ServiceFlags & {
   cred_other: string | null;
   /** The sales rep (a profile with is_sales_rep) who signed the deal. */
   sales_rep?: string | null;
+  /** 11 digits, no spaces. Not unique: one entity can hold several accounts. */
+  abn?: string | null;
   created_at: string | null;
   created_by?: string | null;
 };
@@ -289,6 +291,73 @@ export type CallLog = {
   created_at: string;
 };
 
+export type DealBrand = 'easytel' | 'budget';
+export type DealType = 'new' | 'renewal' | 'airtime';
+export type HardwareMode = 'finance' | 'outright' | 'none';
+
+/** One signed contract; a renewal adds a row. Admin and ops only. Money is ex GST and monthly unless named otherwise. */
+export type Deal = {
+  id: string;
+  client_id: string;
+  /** The install job the deal created, while it exists. */
+  job_id: string | null;
+  brand: DealBrand;
+  deal_type: DealType;
+  signed_date: string | null;
+  term_months: number | null;
+  /** Worked out by the database: signed_date + term. */
+  contract_end: string | null;
+  /** Two FKs point at profiles, so embeds must name deals_sales_rep_fkey or deals_created_by_fkey. */
+  sales_rep: string | null;
+  hardware_mode: HardwareMode;
+  finance_company: string | null;
+  monthly_rental: number | null;
+  /** One-off. */
+  outright_price: number | null;
+  /** One item per line. */
+  hardware: string | null;
+  voice_kind: 'webex' | 'nec' | null;
+  voice_qty: number | null;
+  hunt_lines: number | null;
+  /** Before the discount. */
+  voice_total: number | null;
+  discount: number | null;
+  calls: 'unlimited' | 'allowance' | null;
+  call_allowance: number | null;
+  nbn_plan: string | null;
+  internet_total: number | null;
+  notes: string | null;
+  created_at: string;
+  created_by: string | null;
+};
+
+export type DealImportStatus = 'pending' | 'saved' | 'rejected';
+
+/**
+ * A deal the QA booking task read from a QA_Inbox folder. Rows arrive only through the
+ * qa-import Edge Function; staff change them only with import_deal() / reject_deal_import().
+ * `extracted` is an ExtractedDeal and `checks` a DealCheck[] (lib/dealImport.ts).
+ */
+export type DealImport = {
+  id: string;
+  folder: string;
+  files_signature: string;
+  brand: string | null;
+  client_name: string | null;
+  extracted: unknown;
+  checks: unknown;
+  status: DealImportStatus;
+  reject_reason: string | null;
+  client_id: string | null;
+  deal_id: string | null;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  /** When the task moved the folder to QA_Inbox\Done. */
+  moved_at: string | null;
+  received_at: string;
+  updated_at: string;
+};
+
 type Table<Row, Ins = Partial<Row>, Upd = Partial<Row>> = {
   Row: Row;
   Insert: Ins;
@@ -314,6 +383,8 @@ export type Database = {
       call_legs: Table<CallLeg>;
       screen_pops: Table<ScreenPop>;
       call_log: Table<CallLog>;
+      deals: Table<Deal, Partial<Deal> & { client_id: string; brand: DealBrand; deal_type: DealType }>;
+      deal_imports: Table<DealImport>;
     };
     Views: { [_ in never]: never };
     Functions: {
@@ -331,6 +402,25 @@ export type Database = {
       client_calls: {
         Args: { p_client: string };
         Returns: CallLog[];
+      };
+      /**
+       * Saves a reviewed QA import in one transaction (client, contact, site, install job,
+       * porting ticket, deal) under the caller's own permissions. Admin and ops.
+       */
+      import_deal: {
+        Args: { p_import: string; p: Record<string, unknown> };
+        Returns: {
+          client_id: string;
+          account_number: string | null;
+          job_id: string;
+          porting_id: string | null;
+          deal_id: string;
+        };
+      };
+      /** Admin and ops; a reason is required. */
+      reject_deal_import: {
+        Args: { p_import: string; p_reason: string };
+        Returns: null;
       };
       next_account_number: {
         Args: { series: string };

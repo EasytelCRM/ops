@@ -1,15 +1,20 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../state/AuthProvider';
-import { NAV } from '../../nav';
+import { NAV, type NavItem } from '../../nav';
+
+type NavItemBadge = NonNullable<NavItem['badge']>;
 import { initials } from '../../lib/format';
-import { roleLabel } from '../../lib/roles';
+import { isAdminOrOps, roleLabel } from '../../lib/roles';
+import { usePendingImportCount } from '../../hooks/useDealImports';
 
 export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
   const { profile, user, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const visible = NAV.filter((n) => !n.visible || n.visible(profile));
+  const { data: pendingImports = 0 } = usePendingImportCount(isAdminOrOps(profile));
+  const badgeCount = (b: NavItemBadge) => (b === 'qaImports' ? pendingImports : 0);
 
   // Kept as divs, not <a>: the stylesheet has no anchor reset, so links would
   // pick up the browser's underline and the sidebar would stop matching.
@@ -63,6 +68,11 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
               onClick={() => go(item.path)}
             >
               <i className={`ti ${item.icon}`} /> {item.label}
+              {item.badge && badgeCount(item.badge) > 0 && (
+                <span className="tab-count" style={{ marginLeft: 'auto' }} title="Waiting for review">
+                  {badgeCount(item.badge)}
+                </span>
+              )}
             </div>
           </Fragment>
         ))}

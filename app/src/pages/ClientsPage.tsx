@@ -57,7 +57,9 @@ export function ClientsPage() {
     const basicHit = (c: ClientListRow) =>
       clientNameMatches(c, query) ||
       (c.account_number ?? '').toLowerCase().includes(query) ||
-      (!!qDigits && (c.phone ?? '').replace(/\s/g, '').includes(qDigits));
+      (!!qDigits && (c.phone ?? '').replace(/\s/g, '').includes(qDigits)) ||
+      // ABNs are stored as 11 digits, so "52 689 798 570" finds one
+      (qDigits.length >= 5 && /^\d+$/.test(qDigits) && (c.abn ?? '').includes(qDigits));
     const credHit = (c: ClientListRow) =>
       CRED_FIELDS.find((cf) => (c[cf.col] ?? '').toString().toLowerCase().includes(query));
     // Contacts match on name or email, and on phone/mobile
@@ -108,7 +110,9 @@ export function ClientsPage() {
     const basic =
       clientNameMatches(c, query) ||
       (c.account_number ?? '').toLowerCase().includes(query) ||
-      (!!qDigits && (c.phone ?? '').replace(/\s/g, '').includes(qDigits));
+      (!!qDigits && (c.phone ?? '').replace(/\s/g, '').includes(qDigits)) ||
+      // ABNs are stored as 11 digits, so "52 689 798 570" finds one
+      (qDigits.length >= 5 && /^\d+$/.test(qDigits) && (c.abn ?? '').includes(qDigits));
     if (basic) return null;
     const ct = (c.client_contacts ?? []).find(
       (x) =>

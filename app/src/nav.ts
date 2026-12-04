@@ -14,6 +14,8 @@ export interface NavItem {
   group?: string;
   /** Hidden from the sidebar when this returns false. */
   visible?: (p: Profile | null) => boolean;
+  /** A count shown beside the label while it is above zero. */
+  badge?: 'qaImports';
 }
 
 /** Order, labels, icons and topbar titles exactly as the single-file app had them. */
@@ -23,6 +25,14 @@ export const NAV: NavItem[] = [
   { path: '/installs', label: 'New Installs', icon: 'ti-tool', title: 'New Installs' },
   { path: '/service', label: 'Service Tickets', icon: 'ti-headset', title: 'Service Tickets' },
   { path: '/porting', label: 'Porting', icon: 'ti-phone-outgoing', title: 'Porting' },
+  {
+    path: '/qa-imports',
+    label: 'QA Imports',
+    icon: 'ti-file-import',
+    title: 'QA booking imports',
+    visible: isAdminOrOps,
+    badge: 'qaImports',
+  },
   {
     path: '/complaints',
     label: 'Complaints',
@@ -58,5 +68,6 @@ export const NAV: NavItem[] = [
 /** Topbar heading for a path, including the routes that have no sidebar entry. */
 export function titleFor(pathname: string): string {
   if (pathname.startsWith('/client/')) return 'Client profile';
+  if (pathname.startsWith('/qa-imports/')) return 'Review QA import';
   return NAV.find((n) => n.path === pathname)?.title ?? 'Dashboard';
 }

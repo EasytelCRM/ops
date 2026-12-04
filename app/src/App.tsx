@@ -20,6 +20,8 @@ import { AuditPage } from './pages/AuditPage';
 import { CallStatsPage } from './pages/CallStatsPage';
 import { AfterHoursPage } from './pages/AfterHoursPage';
 import { WallboardScreen } from './pages/WallboardScreen';
+import { QaImportsPage } from './pages/QaImportsPage';
+import { QaImportReviewPage } from './pages/QaImportReviewPage';
 import { isWallboard } from './lib/roles';
 
 /**
@@ -60,6 +62,22 @@ export function App() {
               <Route path="/installs" element={<InstallsPage />} />
               <Route path="/service" element={<ServicePage />} />
               <Route path="/porting" element={<PortingPage />} />
+              <Route
+                path="/qa-imports"
+                element={
+                  <Guarded path="/qa-imports">
+                    <QaImportsPage />
+                  </Guarded>
+                }
+              />
+              <Route
+                path="/qa-imports/:id"
+                element={
+                  <Guarded path="/qa-imports">
+                    <QaImportReviewPage />
+                  </Guarded>
+                }
+              />
               <Route
                 path="/complaints"
                 element={

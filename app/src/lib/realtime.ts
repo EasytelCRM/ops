@@ -28,6 +28,9 @@ const AFFECTS: Record<string, string[]> = {
   call_log: ['callLog'],
   // Every ring, answer and hang-up moves the sales call stats and the queue (After Hours) stats
   call_legs: ['callStats', 'queueCalls'],
+  // QA booking imports: the waiting list (and its sidebar count), and each client's deals
+  deal_imports: ['dealImports'],
+  deals: ['deals'],
 };
 
 /** A burst of saves (a multi-row edit, an import) becomes one refresh. */
