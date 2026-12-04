@@ -83,7 +83,9 @@ Fields (leave out any the paperwork doesn't give; never invent one):
   `other` (up to two other items).
 - `voice.kind`: `webex` or `nec`. `qty`: licences (Webex) or voice lines (NEC). `hunt_lines` (NEC).
   `total`: monthly voice price before the discount. `discount`: monthly discount.
-- `calls.plan`: `unlimited` or `allowance` (with `allowance` in dollars).
+- `calls.plan`: `unlimited` or `allowance` (with `allowance` in dollars). On the Budget Webex rate
+  card, the "Call Discount" box is the call allowance (`allowance`), even when it matches the
+  finance rental.
 - `internet`: `{ "plan": "100/20", "total": 89 }` only if the rate card has internet. `nbn_type`
   (FTTP, FTTC, FTTN, HFC) if stated.
 - `porting.numbers`: each number or range as written. `losing_carrier`. `carrier_account`: the
@@ -94,5 +96,6 @@ Fields (leave out any the paperwork doesn't give; never invent one):
 Checks: anything a person should look at before the QA call — a name spelt two ways, a swapped
 state and postcode, totals that don't add up, fewer users than a plan's minimum, an item ticked with
 no price, a missing signature or date, a field you couldn't read (say what you guessed), or anything
-the script doesn't cover. One check per issue; `label` is a word or two ending in a colon, `detail`
+the script doesn't cover. Webex licences outnumbering handsets is normal (app-only users): no check
+for that alone. One check per issue; `label` is a word or two ending in a colon, `detail`
 one or two plain sentences. No checks needed when everything is clear.
