@@ -31,6 +31,8 @@ const AFFECTS: Record<string, string[]> = {
   // QA booking imports: the waiting list (and its sidebar count), and each client's deals
   deal_imports: ['dealImports'],
   deals: ['deals'],
+  // Stamped by every inbox scan, for "last checked" on the QA Imports page
+  qa_inbox_status: ['qaInboxStatus'],
 };
 
 /** A burst of saves (a multi-row edit, an import) becomes one refresh. */

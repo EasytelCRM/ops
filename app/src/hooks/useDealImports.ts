@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { sb } from '../lib/supabase';
-import type { ClientContact, Deal, DealImport, Site } from '../lib/db.types';
+import type { ClientContact, Deal, DealImport, QaInboxStatus, Site } from '../lib/db.types';
 
 /**
  * QA booking imports: everything the task has posted, newest first. Admin and ops only
@@ -14,6 +14,18 @@ export function useDealImports(enabled = true) {
       const { data, error } = await sb.from('deal_imports').select('*').order('received_at', { ascending: false });
       if (error) throw error;
       return (data ?? []) as DealImport[];
+    },
+  });
+}
+
+/** When the QA booking task last scanned QA_Inbox (null before its first scan). Admin and ops. */
+export function useQaInboxStatus() {
+  return useQuery({
+    queryKey: ['qaInboxStatus'],
+    queryFn: async () => {
+      const { data, error } = await sb.from('qa_inbox_status').select('*').maybeSingle();
+      if (error) throw error;
+      return (data as QaInboxStatus | null)?.last_checked_at ?? null;
     },
   });
 }

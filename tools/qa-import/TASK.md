@@ -26,7 +26,9 @@ in a check rather than guess.
 1. `node "C:\Claude Projects\EasytelCRM\tools\qa-import\inbox.js" move`
    (moves deals already saved in the CRM to Done; a "problems" entry usually means a doc is open in Word)
 2. `node "C:\Claude Projects\EasytelCRM\tools\qa-import\inbox.js" scan`
-   If `todo` is empty, stop here and reply only: "Nothing new in QA_Inbox." Do not read anything.
+   If `todo` is empty and `move` moved nothing and reported no problems, stop here: reply only
+   "Nothing new in QA_Inbox." and archive the run's session (the scheduled task's prompt says how).
+   Do not read anything. Runs every 15 minutes, so most runs end here.
 3. For each folder in `todo`:
    1. Read every file listed in its `files` (PDFs page by page if long; skip the Direct Debit page).
    2. Write the reading (format below) to the readings folder as `<folder>.json`.

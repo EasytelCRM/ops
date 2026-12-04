@@ -358,6 +358,12 @@ export type DealImport = {
   updated_at: string;
 };
 
+/** One row (id 1): when the QA booking task last scanned QA_Inbox. Written by the scan only. */
+export type QaInboxStatus = {
+  id: number;
+  last_checked_at: string;
+};
+
 type Table<Row, Ins = Partial<Row>, Upd = Partial<Row>> = {
   Row: Row;
   Insert: Ins;
@@ -385,6 +391,7 @@ export type Database = {
       call_log: Table<CallLog>;
       deals: Table<Deal, Partial<Deal> & { client_id: string; brand: DealBrand; deal_type: DealType }>;
       deal_imports: Table<DealImport>;
+      qa_inbox_status: Table<QaInboxStatus>;
     };
     Views: { [_ in never]: never };
     Functions: {

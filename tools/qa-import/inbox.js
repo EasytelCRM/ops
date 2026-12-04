@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The QA booking task's plumbing, so the hourly Claude run only does the reading.
+ * The QA booking task's plumbing, so the scheduled Claude run only does the reading.
  *
  *   node inbox.js scan
  *       Deal folders in QA_Inbox that need reading: new, or changed since they were read
