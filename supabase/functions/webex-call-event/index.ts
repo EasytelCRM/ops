@@ -19,10 +19,11 @@
  * We trigger on eventType "answered", not state "connected": "connected" repeats when
  * recording starts and when a held call resumes.
  *
- * Separately, every event on an external call — inbound or outbound, from ringing to hang-up —
- * updates that person's leg in call_legs, which feeds the sales call stats wallboard. A leg
- * that starts with the park retrieve code (*88…) is a park pickup. Internal calls are ignored,
- * except that any hang-up ends a leg already being tracked.
+ * Separately, every event on a call — inbound or outbound, from ringing to hang-up — updates
+ * that person's leg in call_legs, which feeds the sales call stats wallboard. A leg that starts
+ * with the park retrieve code (*88…) is a park pickup. Calls with a colleague are kept as
+ * internal legs: the wallboard shows the person on a call, but the stats never count them.
+ * Any other hang-up still ends a leg already being tracked.
  * An inbound leg also records the call queue that rang it, for the queue stats (After Hours).
  *
  * Deployed with verify_jwt off, because Webex cannot send a Supabase token. Instead Webex
@@ -214,10 +215,13 @@ async function recordLeg(ev: CallEvent) {
   // Picking a call up from park: the leg opens dialling the retrieve code, then connects
   // to the original (external) caller.
   const park = direction === 'in' && /^\*88/.test(rp?.number ?? '');
-  if (!external && !park) {
-    // A hang-up no longer showing the outside caller or the retrieve code (e.g. a park pickup
-    // that found the call gone) still ends a leg we are tracking, or it would sit on the
-    // wallboard as ringing. Only an existing open leg is touched; nothing new is recorded.
+  // A call with a colleague (same site: "location"; another site: "organization"). It shows on
+  // the wallboard's live status but never in the stats, and no number is kept.
+  const internal = !external && !park && (rp?.callType === 'location' || rp?.callType === 'organization');
+  if (!external && !park && !internal) {
+    // A hang-up showing none of those (e.g. a park pickup that found the call gone) still ends
+    // a leg we are tracking, or it would sit on the wallboard as ringing. Only an existing open
+    // leg is touched; nothing new is recorded.
     if (d.eventType === 'disconnected') await endTrackedLeg(d.callId, ev.actorId, d.disconnected);
     return;
   }
@@ -235,6 +239,8 @@ async function recordLeg(ev: CallEvent) {
     p_ended: d.eventType === 'disconnected' ? (d.disconnected ?? new Date().toISOString()) : null,
     p_queue_name: queue?.name ?? null,
     p_queue_number: queue?.number ?? null,
+    // record_call_leg() flips a leg to external for good once any event shows an outside party
+    p_internal: internal,
   });
   if (r.error) console.error('record_call_leg failed', r.error.message);
 }
