@@ -161,7 +161,7 @@ export function useComplaintActions(data: ComplaintsData | undefined) {
       open_date: f.open_date || null,
       closed_date: f.closed_date || null,
       status: f.status,
-      assigned_to: f.assigned_to || null,
+      assignees: f.assignees,
       description: f.description.trim() || null,
     };
 

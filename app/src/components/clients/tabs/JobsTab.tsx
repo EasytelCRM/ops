@@ -5,7 +5,8 @@ import { fmtDate } from '../../../lib/format';
 import { jobKindOf } from '../../../lib/jobs';
 import { isAdmin, isAdminOrOps } from '../../../lib/roles';
 import { useAuth } from '../../../state/AuthProvider';
-import type { ProfileJob } from '../../../hooks/useClients';
+import { useProfiles, type ProfileJob } from '../../../hooks/useClients';
+import { assigneeNames } from '../../../lib/assignees';
 
 export function JobsTab({
   jobs,
@@ -17,6 +18,7 @@ export function JobsTab({
   onDelete: (id: string) => void;
 }) {
   const { profile } = useAuth();
+  const { data: profiles = [] } = useProfiles();
   const navigate = useNavigate();
 
   // The job panes land in Phase 3; the id travels as a search param so the link
@@ -49,9 +51,9 @@ export function JobsTab({
                 {j.sites?.name && <span>{j.sites.name}</span>}
                 <LegacyBadge legacy={j.legacy} />
                 <StatusBadge status={j.status} />
-                {j.profiles?.full_name && (
+                {j.assignees?.length > 0 && (
                   <span>
-                    <i className="ti ti-user" style={{ fontSize: 11 }} /> {j.profiles.full_name}
+                    <i className="ti ti-user" style={{ fontSize: 11 }} /> {assigneeNames(j.assignees, profiles)}
                   </span>
                 )}
                 {j.due_date && (

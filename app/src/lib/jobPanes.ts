@@ -21,7 +21,7 @@ export interface JobForm {
   ticket_url: string;
   client_id: string;
   site_id: string;
-  assigned_to: string;
+  assignees: string[];
   due_date: string;
   cost: string;
   approval_date: string;
@@ -140,7 +140,7 @@ export function formFromJob(
     ticket_url: rec?.ticket_url ?? '',
     client_id: rec?.client_id ?? draftClient ?? '',
     site_id: rec?.site_id ?? '',
-    assigned_to: rec ? (rec.assigned_to ?? '') : (techDraftUser ?? ''),
+    assignees: rec ? [...(rec.assignees ?? [])] : techDraftUser ? [techDraftUser] : [],
     due_date: rec?.due_date ?? '',
     cost: rec?.cost != null ? String(rec.cost) : '',
     approval_date: rec?.approval_date ?? '',

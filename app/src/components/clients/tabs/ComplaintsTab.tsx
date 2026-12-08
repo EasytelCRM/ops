@@ -3,7 +3,8 @@ import { ComplaintStatusBadge } from '../../Badges';
 import { fmtDate } from '../../../lib/format';
 import { isAdmin } from '../../../lib/roles';
 import { useAuth } from '../../../state/AuthProvider';
-import type { ProfileComplaint } from '../../../hooks/useClients';
+import { useProfiles, type ProfileComplaint } from '../../../hooks/useClients';
+import { assigneeNames } from '../../../lib/assignees';
 
 export function ComplaintsTab({
   complaints,
@@ -13,6 +14,7 @@ export function ComplaintsTab({
   onDelete: (id: string) => void;
 }) {
   const { profile } = useAuth();
+  const { data: profiles = [] } = useProfiles();
   const navigate = useNavigate();
 
   if (!complaints.length)
@@ -43,9 +45,9 @@ export function ComplaintsTab({
                 <i className="ti ti-calendar" style={{ fontSize: 11 }} /> Opened {fmtDate(c.open_date)}
               </span>
               {c.closed_date && <span>Closed {fmtDate(c.closed_date)}</span>}
-              {c.profiles?.full_name && (
+              {c.assignees?.length > 0 && (
                 <span>
-                  <i className="ti ti-user" style={{ fontSize: 11 }} /> {c.profiles.full_name}
+                  <i className="ti ti-user" style={{ fontSize: 11 }} /> {assigneeNames(c.assignees, profiles)}
                 </span>
               )}
             </div>

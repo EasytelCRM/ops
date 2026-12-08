@@ -2,7 +2,7 @@ import { clientName } from '../lib/clientName';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ComplaintStatusBadge } from '../components/Badges';
-import { StaffOptions } from '../components/StaffOptions';
+import { AssigneePicker } from '../components/AssigneePicker';
 import { PortRow, SaveBar, SplitView } from '../components/split/SplitView';
 import { ComplaintNotes } from '../components/complaints/ComplaintNotes';
 import { NoteCompose } from '../components/notes/NoteCompose';
@@ -272,13 +272,11 @@ export function ComplaintsPage() {
                 </div>
                 <div className="form-group">
                   <label className="lbl">Assigned to</label>
-                  <select
-                    className="fi"
-                    value={f.assigned_to}
-                    onChange={(e) => actions.setField('assigned_to', e.target.value)}
-                  >
-                    <StaffOptions profiles={profiles} selectedId={f.assigned_to} />
-                  </select>
+                  <AssigneePicker
+                    profiles={profiles}
+                    value={f.assignees}
+                    onChange={(ids) => actions.setField('assignees', ids)}
+                  />
                 </div>
               </div>
 

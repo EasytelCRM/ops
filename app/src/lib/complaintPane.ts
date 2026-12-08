@@ -4,11 +4,10 @@ import { today } from './format';
 import type { Complaint } from './db.types';
 
 export const COMPLAINT_SELECT =
-  '*,clients(company,trading_name,account_number),profiles!complaints_assigned_to_fkey(full_name)';
+  '*,clients(company,trading_name,account_number)';
 
 export type ComplaintRow = Complaint & {
   clients: { company: string | null; trading_name: string | null; account_number: string | null } | null;
-  profiles: { full_name: string | null } | null;
 };
 
 export const COMPLAINT_STATUSES = ['Pending', 'Closed'] as const;
@@ -29,7 +28,7 @@ export interface ComplaintForm {
   open_date: string;
   closed_date: string;
   status: string;
-  assigned_to: string;
+  assignees: string[];
   description: string;
 }
 
@@ -95,7 +94,7 @@ export function formFromComplaint(
     open_date: rec ? (rec.open_date ?? '') : today(),
     closed_date: rec?.closed_date ?? '',
     status: rec?.status ?? 'Pending',
-    assigned_to: rec?.assigned_to ?? '',
+    assignees: [...(rec?.assignees ?? [])],
     description: rec?.description ?? '',
   };
 }

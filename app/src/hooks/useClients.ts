@@ -48,10 +48,9 @@ export function useProfiles() {
 
 export type ProfileJob = Job & {
   sites: { name: string } | null;
-  profiles: { full_name: string } | null;
 };
 
-export type ProfileComplaint = Complaint & { profiles: { full_name: string } | null };
+export type ProfileComplaint = Complaint;
 
 export interface ClientProfileData {
   client: Client;
@@ -82,7 +81,7 @@ export function useClientProfile(id: string | undefined, canSeeComplaints: boole
           .order('created_at', { ascending: true }),
         sb
           .from('jobs')
-          .select('*,sites(name),profiles!jobs_assigned_to_fkey(full_name)')
+          .select('*,sites(name)')
           .eq('client_id', id!)
           .order('due_date', { ascending: true, nullsFirst: false }),
         sb
@@ -93,7 +92,7 @@ export function useClientProfile(id: string | undefined, canSeeComplaints: boole
         canSeeComplaints
           ? sb
               .from('complaints')
-              .select('*,profiles!complaints_assigned_to_fkey(full_name)')
+              .select('*')
               .eq('client_id', id!)
               .order('open_date', { ascending: false })
           : Promise.resolve({ data: [], error: null }),

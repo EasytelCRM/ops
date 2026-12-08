@@ -22,13 +22,12 @@ export const JOB_KINDS = {
 } as const;
 
 export const JOB_SELECT =
-  '*,clients(company,trading_name,account_number),sites(name),profiles!jobs_assigned_to_fkey(full_name)';
+  '*,clients(company,trading_name,account_number),sites(name)';
 
-/** A job with the three joins the list and detail pane read. */
+/** A job with the two joins the list and detail pane read. */
 export type JobRow = Job & {
   clients: { company: string | null; trading_name: string | null; account_number: string | null } | null;
   sites: { name: string | null } | null;
-  profiles: { full_name: string | null } | null;
 };
 
 /** Just enough of a site for the pane's picker, which filters by client. */

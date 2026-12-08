@@ -18,6 +18,7 @@ import {
   type JobRow,
 } from '../../lib/jobs';
 import { daysOut, fmtDate } from '../../lib/format';
+import { assigneeNames } from '../../lib/assignees';
 import { formFromJob, setPane, setStore, useJobStore } from '../../lib/jobPanes';
 import { isAdminOrOps } from '../../lib/roles';
 import { useAuth } from '../../state/AuthProvider';
@@ -187,7 +188,7 @@ export function JobsPage({ kind }: { kind: JobKind }) {
                   {fmtDate(j.due_date)}
                 </span>
                 <span className="port-who">
-                  <i className="ti ti-user" /> {j.profiles?.full_name || 'Unassigned'}
+                  <i className="ti ti-user" /> {assigneeNames(j.assignees, profiles) || 'Unassigned'}
                 </span>
               </div>
             </PortRow>

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { sb } from '../../lib/supabase';
 import { logAudit } from '../../lib/audit';
 import { sendAssignmentEmail } from '../../lib/email';
+import { newlyAssigned } from '../../lib/assignees';
 import { safeTicketUrl } from '../Links';
 import {
   formFromJob,
@@ -15,7 +16,7 @@ import {
   type JobForm,
   type JobPane,
 } from '../../lib/jobPanes';
-import { JOB_KINDS, jobKindOf, type JobKind, type JobRow } from '../../lib/jobs';
+import { JOB_KINDS, JOB_SELECT, jobKindOf, type JobKind, type JobRow } from '../../lib/jobs';
 import { isAdmin, isAdminOrOps } from '../../lib/roles';
 import { useAuth } from '../../state/AuthProvider';
 import { useModal } from '../../state/ModalProvider';
@@ -192,7 +193,8 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
     const title = f.title.trim();
     const url = isInstall ? null : f.ticket_url.trim() || null;
     const clientId = p.draft ? f.client_id : rec!.client_id;
-    const assigned = p.draft && !isAdminOrOps(profile) ? (user?.id ?? null) : f.assigned_to || null;
+    // Techs are always the one person on a job they log
+    const assignees = p.draft && !isAdminOrOps(profile) ? (user ? [user.id] : []) : f.assignees;
 
     const fail = (m: string) => setPane(kind, { error: m });
     setPane(kind, { error: '' });
@@ -209,7 +211,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
       ticket_url: url,
       status: f.status,
       site_id: f.site_id || null,
-      assigned_to: assigned,
+      assignees,
       due_date: f.due_date || null,
       cost: isInstall ? null : f.cost ? Number(f.cost) : null,
       approval_date: isInstall ? f.approval_date || null : null,
@@ -243,10 +245,11 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
         const { error } = await sb.from('jobs').update(payload).eq('id', rec.id);
         if (error) throw error;
         await logAudit('updated', 'jobs', rec.id, oldData, payload);
-        if (assigned && assigned !== oldData.assigned_to)
+        // Only the people just added hear about it; the rest already knew
+        for (const id of newlyAssigned(rec.assignees, assignees))
           await sendAssignmentEmail(
             { title: payload.title ?? null, type: payload.type ?? null, due_date: payload.due_date ?? null },
-            profiles.find((u) => u.id === assigned),
+            profiles.find((u) => u.id === id),
             clientName(rec.clients, ''),
             profile?.full_name,
           );
@@ -263,17 +266,15 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
         const { data: row, error } = await sb
           .from('jobs')
           .insert({ ...payload, client_id: clientId, created_by: user?.id })
-          .select(
-            '*,clients(company,trading_name,account_number),sites(name),profiles!jobs_assigned_to_fkey(full_name)',
-          )
+          .select(JOB_SELECT)
           .single();
         if (error) throw error;
         saved = row as unknown as JobRow;
         await logAudit('created', 'jobs', saved.id, {}, { ...payload, client_id: clientId });
-        if (assigned)
+        for (const id of assignees)
           await sendAssignmentEmail(
             saved,
-            profiles.find((u) => u.id === assigned),
+            profiles.find((u) => u.id === id),
             clientName(saved.clients, ''),
             profile?.full_name,
           );

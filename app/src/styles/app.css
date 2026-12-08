@@ -335,6 +335,12 @@ select.fi { cursor: pointer; }
 .port-body > .port-grid > .form-group:not(.half) { grid-column: 1/-1; }
 .port-body .checkbox-group { gap: 8px 14px; }
 .port-body > .port-notes-group { min-width: 0; margin-bottom: 0; }
+/* Assigned to: one chip per person, and a dropdown to add another */
+.assignee-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.badge.assignee-chip { font-size: 12px; padding: 3px 5px 3px 9px; white-space: normal; }
+.assignee-chip button { display: flex; background: none; border: none; padding: 0 1px; cursor: pointer; color: inherit; font-size: 13px; opacity: 0.65; }
+.assignee-chip button:hover, .assignee-chip button:focus-visible { opacity: 1; }
+.assignee-none { font-size: 13px; color: var(--text3); padding: 6px 0; }
 .jd-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .jd-tab { padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; }
 .jd-tab:hover { color: var(--text2); }

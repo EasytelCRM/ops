@@ -23,6 +23,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   client_id: 'Client',
   site_id: 'Site',
   assigned_to: 'Assigned to',
+  assignees: 'Assigned to',
   due_date: 'Scheduled date',
   cost: 'Cost',
   approval_date: 'Approval date',
@@ -106,6 +107,8 @@ export function fmtAuditVal(key: string, val: unknown, look: AuditLookups): stri
   const id = String(val);
   if (key === 'client_id') return look.clients[id] || id;
   if (key === 'assigned_to' || key === 'created_by' || key === 'sales_rep') return look.profiles[id] || id;
+  if (key === 'assignees' && Array.isArray(val))
+    return val.map((p) => look.profiles[String(p)] || String(p)).join(', ') || '(empty)';
   if (key === 'created_at') return fmtDateTime(id);
   if (key === 'job_id') return look.jobs[id] || id;
   if (key === 'complaint_id') return look.complaints[id] || id;

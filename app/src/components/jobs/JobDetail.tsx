@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { LegacyBadge, StatusBadge } from '../Badges';
 import { TicketHeading } from '../Links';
 import { StaffOptions } from '../StaffOptions';
+import { AssigneePicker } from '../AssigneePicker';
 import { SaveBar, ReadOnlyBar } from '../split/SplitView';
 import { JobNotes } from './JobNotes';
 import { NoteCompose } from '../notes/NoteCompose';
@@ -215,14 +216,12 @@ export function JobDetail({
 
           <div className="form-group">
             <label className="lbl">Assigned to</label>
-            <select
-              className="fi"
-              value={techDraft ? (user?.id ?? '') : f.assigned_to}
+            <AssigneePicker
+              profiles={profiles}
+              value={techDraft ? (user ? [user.id] : []) : f.assignees}
               disabled={techDraft || ro}
-              onChange={(e) => setField('assigned_to', e.target.value)}
-            >
-              <StaffOptions profiles={profiles} selectedId={f.assigned_to} />
-            </select>
+              onChange={(ids) => setField('assignees', ids)}
+            />
           </div>
 
           <div className="form-group">

@@ -110,7 +110,9 @@ export type Job = ServiceFlags & {
   /** The old free-text notes box, superseded by job_notes but still shown as "Earlier notes". */
   job_notes: string | null;
   status: string | null;
-  assigned_to: string | null;
+  /** Everyone the ticket is on, in the order they were added. (assigned_to, the old single
+   * assignee, is kept in step by a trigger for one release and is not read here.) */
+  assignees: string[];
   cost: number | null;
   due_date: string | null;
   completed_date: string | null;
@@ -157,7 +159,9 @@ export type Complaint = {
   open_date: string | null;
   closed_date: string | null;
   status: string | null;
-  assigned_to: string | null;
+  /** Everyone the ticket is on, in the order they were added. (assigned_to, the old single
+   * assignee, is kept in step by a trigger for one release and is not read here.) */
+  assignees: string[];
   description: string | null;
   created_at: string | null;
   created_by?: string | null;
