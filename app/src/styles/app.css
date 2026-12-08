@@ -366,8 +366,8 @@ select.fi { cursor: pointer; }
 .jn-view .jn-editor { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: 8px; }
 .port-notes-group .jn-view .jn-editor textarea { flex: 1; min-height: 120px; resize: none; }
 /* The notes tab is now just the add box, so it gets the full height */
-.port-notes-group .jn-wrap > .jn-compose { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.port-notes-group .jn-wrap > .jn-compose textarea, .port-notes-group .jn-wrap > .jn-compose.big textarea { flex: 1; min-height: 120px; resize: none; }
+.jd-notes .jn-wrap > .jn-compose { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.jd-notes .jn-wrap > .jn-compose textarea, .jd-notes .jn-wrap > .jn-compose.big textarea { flex: 1; min-height: 120px; resize: none; }
 .port-body .checkbox-group { gap: 8px 14px; }
 .port-body > .port-notes-group { min-width: 0; margin-bottom: 0; }
 /* Assigned to: one chip per person, and a dropdown to add another */
@@ -447,7 +447,7 @@ input.fi.cln-edit-title { font-size: 22px; font-weight: 600; margin-bottom: 6px;
   .port-body > .port-grid, .port-side { width: auto; padding-right: 0; border-right: none; overflow: visible; }
   .port-body > .port-grid, .port-side > .port-grid { grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px 1.25rem; }
   .port-body > .port-grid > .form-group:not(.half), .port-side > .port-grid > .form-group:not(.half) { grid-column: auto; }
-  .port-notes-group .jn-wrap > .jn-compose textarea, .port-notes-group .jn-wrap > .jn-compose.big textarea { flex: none; min-height: 150px; resize: vertical; }
+  .jd-notes .jn-wrap > .jn-compose textarea, .jd-notes .jn-wrap > .jn-compose.big textarea { flex: none; min-height: 150px; resize: vertical; }
   .port-body > .port-notes-group { margin-top: 12px; }
   /* No box-in-a-scrolling-page on touch screens: the log grows and the page scrolls */
   .jn-wrap { min-height: 0; }
