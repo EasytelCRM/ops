@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { sb } from '../../lib/supabase';
 import { logAudit } from '../../lib/audit';
-import { JN_VISIBLE, type NoteRow } from '../../lib/notes';
+import type { NoteRow } from '../../lib/notes';
 import { isAdmin } from '../../lib/roles';
 import { getComplaint, setComplaint } from '../../lib/complaintPane';
 import { useAuth } from '../../state/AuthProvider';
 import { useToast } from '../../state/ToastProvider';
 import { NoteCompose } from '../notes/NoteCompose';
-import { NotesList } from '../notes/NotesList';
+import { NoteHistory } from '../notes/NoteHistory';
+import { NoteViewer } from '../notes/NoteViewer';
 import type { ComplaintNoteRow } from '../../hooks/useComplaints';
 import type { Profile } from '../../lib/db.types';
 
@@ -37,7 +38,7 @@ export async function insertComplaintNote(
 
 /**
  * A complaint's note log, split like JobNotes: `compose` is the add box (the Complaint
- * notes tab), `history` the entries (the left column). The same append-only log as job
+ * notes tab) or the picked note in full, `history` the pick list (the left column). The same append-only log as job
  * notes, minus the "Earlier notes" entry — complaints never had an old free-text box to carry over. Anyone may
  * edit their own note here, which is looser than the client and job logs.
  */
@@ -145,6 +146,7 @@ export function ComplaintNotes({
         { complaint_id: complaintId, text: note?.text },
         {},
       );
+      if (getComplaint().viewNote === id) setComplaint({ viewNote: null });
       refreshNotes();
       toast('Note deleted');
     } catch (e) {
@@ -154,6 +156,31 @@ export function ComplaintNotes({
 
   // Anyone may edit their own complaint note; admins may edit any
   const canEditNote = (n: NoteRow) => isAdmin(profile) || n.created_by === user?.id;
+
+  const openNote = pane.viewNote ? notes.find((n) => n.id === pane.viewNote) : undefined;
+
+  // Opening another note drops an edit in progress, but asks first if it has changes
+  const openNoteById = (id: string) => {
+    const ed = getComplaint().noteEdit;
+    if (ed && ed.value !== ed.orig && !confirm('Discard your changes to this note?')) return;
+    setComplaint({ viewNote: id, noteEdit: null, tab: 'notes' });
+  };
+
+  // A note that's gone (deleted) just closes
+  if (part === 'compose' && openNote)
+    return (
+      <NoteViewer
+        note={openNote}
+        profiles={profiles}
+        canEdit={canEditNote(openNote)}
+        canDelete={isAdmin(profile)}
+        edit={pane.noteEdit}
+        onEditChange={(e) => setComplaint({ noteEdit: e })}
+        onSaveEdit={() => void saveEdit()}
+        onDelete={() => void deleteNote(openNote.id)}
+        onClose={() => setComplaint({ viewNote: null, noteEdit: null })}
+      />
+    );
 
   if (part === 'compose')
     return (
@@ -173,24 +200,12 @@ export function ComplaintNotes({
     );
 
   return (
-    <div className="jn-list">
-      {loading && !notes.length ? (
-        <div className="jn-empty">Loading notes…</div>
-      ) : (
-        <NotesList
-          key={complaintId}
-          notes={notes}
-          profiles={profiles}
-          visible={JN_VISIBLE}
-          emptyText="No notes yet. Add the first one in the Complaint notes tab."
-          canEdit={canEditNote}
-          canDelete={() => isAdmin(profile)}
-          edit={pane.noteEdit}
-          onEditChange={(e) => setComplaint({ noteEdit: e })}
-          onSaveEdit={() => void saveEdit()}
-          onDelete={(id) => void deleteNote(id)}
-        />
-      )}
-    </div>
+    <NoteHistory
+      notes={notes}
+      openId={openNote ? openNote.id : null}
+      loading={loading}
+      emptyText="No notes yet. Add the first one in the Complaint notes tab."
+      onOpen={openNoteById}
+    />
   );
 }

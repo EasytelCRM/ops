@@ -44,6 +44,8 @@ interface Store {
   formFor: string | null;
   noteInput: string;
   noteEdit: NoteEdit | null;
+  /** Note open in full on the right, picked from the history list. */
+  viewNote: string | null;
   tab: 'desc' | 'notes';
   error: string;
 }
@@ -60,6 +62,7 @@ let store: Store = {
   formFor: null,
   noteInput: '',
   noteEdit: null,
+  viewNote: null,
   tab: 'desc',
   error: '',
 };

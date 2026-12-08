@@ -52,6 +52,8 @@ export interface JobPane {
   /** Typed into the add-note box but not added yet. */
   noteInput: string;
   noteEdit: NoteEdit | null;
+  /** Note open in full on the right, picked from the history list; 'legacy' for the old box. */
+  viewNote: string | null;
   tab: 'desc' | 'notes';
   /** Validation message under the form. */
   error: string;
@@ -78,6 +80,7 @@ const emptyPane = (): JobPane => ({
   formFor: null,
   noteInput: '',
   noteEdit: null,
+  viewNote: null,
   tab: 'desc',
   error: '',
 });

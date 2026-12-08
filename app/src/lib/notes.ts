@@ -48,3 +48,15 @@ export function fmtNoteWhen(d: string): string {
             : '';
   return rel ? `${abs} · ${rel}` : abs;
 }
+
+/** "30 Nov, 4:11 pm" for the history list; the year shows once it isn't this year's. */
+export function fmtNoteShort(d: string): string {
+  const dt = new Date(d);
+  return dt.toLocaleString('en-AU', {
+    day: 'numeric',
+    month: 'short',
+    ...(dt.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+}

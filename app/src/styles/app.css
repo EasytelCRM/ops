@@ -338,7 +338,33 @@ select.fi { cursor: pointer; }
 .port-side { display: flex; flex-direction: column; }
 /* Note history runs on under the fields; the column scrolls as one, so there's never a box-in-a-box */
 .port-side > .port-history { flex: none; min-height: 0; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
-.port-side > .port-history .jn-list { flex: none; overflow: visible; }
+/* The fields column runs tighter than forms elsewhere: slimmer boxes, smaller gaps */
+.port-body > .port-grid, .port-side > .port-grid { gap: 8px; }
+.port-body label.lbl { margin-bottom: 2px; font-size: 11.5px; }
+.port-body input.fi, .port-body select.fi { padding: 4px 8px; }
+.port-body .checkbox-group { margin-top: 2px; }
+.port-created { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.port-created-edit { background: none; border: none; padding: 0 0 0 6px; font: inherit; color: var(--accent); cursor: pointer; }
+.port-created-edit i { font-size: 12px; }
+.port-created-edit:hover { text-decoration: underline; }
+/* Note history: a pick list; the picked note opens in full on the right */
+.port-side > .port-history { margin-top: 10px; }
+.jn-rows { display: flex; flex-direction: column; margin-top: 2px; }
+.jn-row { display: block; width: 100%; text-align: left; border: none; border-left: 3px solid transparent; border-bottom: 1px solid var(--border); background: none; font-family: inherit; color: var(--text); cursor: pointer; padding: 7px 8px; transition: background 0.12s, border-color 0.12s; }
+.jn-row:last-child { border-bottom: none; }
+.jn-row:hover { background: var(--surface2); }
+.jn-row.sel { background: var(--accent-light); border-left-color: var(--accent); }
+.jn-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.jn-row-meta { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 12px; }
+.jn-row-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.5; color: var(--text2); margin-top: 1px; white-space: pre-line; word-break: break-word; }
+.jn-row-legacy .jn-author { color: var(--text2); }
+.jn-view { flex: 1; display: flex; flex-direction: column; min-height: 0; outline: none; }
+.jn-view-head { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.jn-view-head .jn-meta { flex: 1; min-width: 0; }
+.jn-view-acts { display: flex; gap: 6px; flex-shrink: 0; }
+.jn-view-text { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 2px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.jn-view .jn-editor { flex: 1; display: flex; flex-direction: column; min-height: 0; margin-top: 8px; }
+.port-notes-group .jn-view .jn-editor textarea { flex: 1; min-height: 120px; resize: none; }
 /* The notes tab is now just the add box, so it gets the full height */
 .port-notes-group .jn-wrap > .jn-compose { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .port-notes-group .jn-wrap > .jn-compose textarea, .port-notes-group .jn-wrap > .jn-compose.big textarea { flex: 1; min-height: 120px; resize: none; }
@@ -350,6 +376,8 @@ select.fi { cursor: pointer; }
 .assignee-chip button { display: flex; background: none; border: none; padding: 0 1px; cursor: pointer; color: inherit; font-size: 13px; opacity: 0.65; }
 .assignee-chip button:hover, .assignee-chip button:focus-visible { opacity: 1; }
 .assignee-none { font-size: 13px; color: var(--text3); padding: 6px 0; }
+.port-body .assignee-chips { margin-bottom: 4px; }
+.port-body .badge.assignee-chip { padding-top: 2px; padding-bottom: 2px; }
 .jd-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .jd-tab { padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; }
 .jd-tab:hover { color: var(--text2); }

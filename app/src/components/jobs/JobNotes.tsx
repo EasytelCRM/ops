@@ -1,13 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { sb } from '../../lib/supabase';
 import { logAudit } from '../../lib/audit';
-import { JN_VISIBLE, type NoteRow } from '../../lib/notes';
+import type { NoteRow } from '../../lib/notes';
 import { isAdmin, isOps } from '../../lib/roles';
 import { getPane, getStore, setPane, setStore } from '../../lib/jobPanes';
 import { useAuth } from '../../state/AuthProvider';
 import { useToast } from '../../state/ToastProvider';
 import { NoteCompose } from '../notes/NoteCompose';
-import { NotesList } from '../notes/NotesList';
+import { NoteHistory } from '../notes/NoteHistory';
+import { NoteViewer } from '../notes/NoteViewer';
 import type { JobNoteRow } from '../../hooks/useJobs';
 import type { JobKind, JobRow } from '../../lib/jobs';
 import type { Profile } from '../../lib/db.types';
@@ -35,9 +36,9 @@ export async function insertJobNote(jobId: string, text: string, userId: string 
 
 /**
  * A job's note log, in two parts the detail pane places apart: `compose` is the add box
- * (the Job notes tab, full height), `history` the entries plus the old `jobs.job_notes`
- * text pinned underneath as read-only history (the left column, under the fields). Both
- * read and write the same pane state, so a note typed in one shows up in the other.
+ * (the Job notes tab, full height) or, once one is picked, that note in full with Edit /
+ * Delete; `history` is the pick list in the left column under the fields, ending with the
+ * old `jobs.job_notes` text as "Earlier notes". Both read and write the same pane state.
  */
 export function JobNotes({
   part,
@@ -157,6 +158,7 @@ export function JobNotes({
       if (error) throw error;
       if (!data?.length) throw new Error('only admins can delete notes');
       await logAudit('deleted', 'job_notes', id, { job_id: rec.id, text: note?.text }, {});
+      if (getPane(kind).viewNote === id) setPane(kind, { viewNote: null });
       refreshNotes();
       toast('Note deleted');
     } catch (e) {
@@ -166,6 +168,35 @@ export function JobNotes({
 
   const canEditNote = (n: NoteRow) =>
     isAdmin(profile) || (isOps(profile) && n.created_by === user?.id);
+
+  const legacyText = (rec.job_notes || '').trim();
+  const openId = pane.viewNote;
+  const openNote = openId && openId !== 'legacy' ? notes.find((n) => n.id === openId) : undefined;
+  // A note that's gone (deleted, or the old box emptied) just closes
+  const isOpen = !!openNote || (openId === 'legacy' && (!!legacyText || pane.noteEdit?.id === 'legacy'));
+
+  // Opening another note drops an edit in progress, but asks first if it has changes
+  const openNoteById = (id: string) => {
+    const ed = getPane(kind).noteEdit;
+    if (ed && ed.value !== ed.orig && !confirm('Discard your changes to this note?')) return;
+    setPane(kind, { viewNote: id, noteEdit: null, tab: 'notes' });
+  };
+
+  if (part === 'compose' && isOpen)
+    return (
+      <NoteViewer
+        note={openNote ?? null}
+        legacyText={legacyText}
+        profiles={profiles}
+        canEdit={openNote ? canEditNote(openNote) : isAdmin(profile)}
+        canDelete={!!openNote && isAdmin(profile)}
+        edit={pane.noteEdit}
+        onEditChange={(e) => setPane(kind, { noteEdit: e })}
+        onSaveEdit={() => void saveEdit()}
+        onDelete={() => openNote && void deleteNote(openNote.id)}
+        onClose={() => setPane(kind, { viewNote: null, noteEdit: null })}
+      />
+    );
 
   if (part === 'compose')
     return (
@@ -189,25 +220,13 @@ export function JobNotes({
     );
 
   return (
-    <div className="jn-list">
-      {loading && !notes.length ? (
-        <div className="jn-empty">Loading notes…</div>
-      ) : (
-        <NotesList
-          key={rec.id}
-          notes={notes}
-          profiles={profiles}
-          visible={JN_VISIBLE}
-          emptyText="No notes yet. Add the first one in the Job notes tab."
-          legacy={{ text: (rec.job_notes || '').trim(), canEdit: isAdmin(profile) }}
-          canEdit={canEditNote}
-          canDelete={() => isAdmin(profile)}
-          edit={pane.noteEdit}
-          onEditChange={(e) => setPane(kind, { noteEdit: e })}
-          onSaveEdit={() => void saveEdit()}
-          onDelete={(id) => void deleteNote(id)}
-        />
-      )}
-    </div>
+    <NoteHistory
+      notes={notes}
+      legacyText={legacyText}
+      openId={isOpen ? openId : null}
+      loading={loading}
+      emptyText="No notes yet. Add the first one in the Job notes tab."
+      onOpen={openNoteById}
+    />
   );
 }

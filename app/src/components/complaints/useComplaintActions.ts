@@ -54,6 +54,7 @@ export function useComplaintActions(data: ComplaintsData | undefined) {
       error: '',
       noteInput: '',
       noteEdit: null,
+      viewNote: null,
       form: formFromComplaint(rec, null),
       formFor: rec.id,
     });
@@ -74,6 +75,7 @@ export function useComplaintActions(data: ComplaintsData | undefined) {
       error: '',
       noteInput: '',
       noteEdit: null,
+      viewNote: null,
       form: formFromComplaint(null, clientId ?? null),
       formFor: '',
     });
@@ -221,6 +223,7 @@ export function useComplaintActions(data: ComplaintsData | undefined) {
         // A note that went in leaves the box; one that failed stays, on the notes tab
         noteInput: noteFailed ? typedNote : '',
         noteEdit: null,
+        viewNote: null,
         form: formFromComplaint(saved, null),
         formFor: saved.id,
         ...(noteFailed ? { tab: 'notes' as const } : {}),

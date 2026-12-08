@@ -1,5 +1,5 @@
 import { clientName } from '../../lib/clientName';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { LegacyBadge, StatusBadge } from '../Badges';
 import { TicketHeading } from '../Links';
 import { StaffOptions } from '../StaffOptions';
@@ -13,6 +13,7 @@ import { canEditJob, JOB_KINDS, JOB_SVCS, jobSubtitle, type JobKind, type JobRow
 import { isAdmin, isAdminOrOps } from '../../lib/roles';
 import { useAuth } from '../../state/AuthProvider';
 import { useJobNotes, type JobsData } from '../../hooks/useJobs';
+import { fmtDateTime } from '../../lib/format';
 import type { Profile } from '../../lib/db.types';
 
 interface Props {
@@ -44,6 +45,7 @@ export function JobDetail({
   onOpenClient,
 }: Props) {
   const { profile, user } = useAuth();
+  const [createdOpen, setCreatedOpen] = useState<string | null>(null);
   const draft = pane.draft;
   const f = pane.form;
   // Notes are per job, so a draft has none to fetch yet
@@ -64,6 +66,8 @@ export function JobDetail({
   const sites = (data?.sites ?? []).filter((s) => s.client_id === clientId);
   const techDraft = draft && !isAdminOrOps(profile); // techs are always assigned the jobs they log
   const createdLock = !isAdmin(profile); // only admins can re-date a ticket or change who logged it
+  // An admin's Edit on the Created line opens the two boxes, for this ticket only
+  const showCreated = !createdLock && !!rec && createdOpen === rec.id;
   // Only installs can be cancelled: it takes them off the client's services
   const statuses = ['Pending', 'Incomplete', 'Complete', ...(isInstall ? ['Cancelled'] : [])];
 
@@ -225,7 +229,7 @@ export function JobDetail({
               />
             </div>
 
-            <div className="form-group">
+            <div className="form-group half">
               <label className="lbl">Due date</label>
               <input
                 className="fi"
@@ -238,7 +242,7 @@ export function JobDetail({
 
             {!isInstall && (
               <>
-                <div className="form-group">
+                <div className="form-group half">
                   <label className="lbl">Cost ($)</label>
                   <input
                     className="fi"
@@ -251,7 +255,24 @@ export function JobDetail({
                     onChange={(e) => setField('cost', e.target.value)}
                   />
                 </div>
-                {!draft && (
+                {/* Only admins can change these, so for everyone else they're one line of text */}
+                {!draft && !showCreated && (
+                  <div className="form-group port-created">
+                    Created {f.created_at ? fmtDateTime(f.created_at) : '—'} by{' '}
+                    {profiles.find((u) => u.id === f.created_by)?.full_name || 'Unknown'}
+                    {!createdLock && (
+                      <button
+                        type="button"
+                        className="port-created-edit"
+                        title="Change when it was created, or who by"
+                        onClick={() => setCreatedOpen(rec!.id)}
+                      >
+                        <i className="ti ti-pencil" /> Edit
+                      </button>
+                    )}
+                  </div>
+                )}
+                {!draft && showCreated && (
                   <>
                     <div className="form-group">
                       <label className="lbl">Created</label>
@@ -259,7 +280,6 @@ export function JobDetail({
                         className="fi"
                         type="datetime-local"
                         value={f.created_at}
-                        disabled={createdLock}
                         onChange={(e) => setField('created_at', e.target.value)}
                       />
                     </div>
@@ -268,7 +288,6 @@ export function JobDetail({
                       <select
                         className="fi"
                         value={f.created_by}
-                        disabled={createdLock}
                         onChange={(e) => setField('created_by', e.target.value)}
                       >
                         <StaffOptions
@@ -285,7 +304,7 @@ export function JobDetail({
 
             {isInstall && (
               <>
-                <div className="form-group">
+                <div className="form-group half">
                   <label className="lbl">Approval date *</label>
                   <input
                     className="fi"

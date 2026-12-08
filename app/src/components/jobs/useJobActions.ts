@@ -66,6 +66,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
       error: '',
       noteInput: '',
       noteEdit: null,
+      viewNote: null,
       form: formFromJob(rec, kind, null, null),
       formFor: rec.id,
     });
@@ -88,6 +89,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
       error: '',
       noteInput: '',
       noteEdit: null,
+      viewNote: null,
       // Techs are always assigned the jobs they log
       form: formFromJob(null, kind, clientId ?? null, isAdminOrOps(profile) ? null : (user?.id ?? null)),
       formFor: '',
@@ -313,6 +315,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
         formFor: null,
         noteInput: '',
         noteEdit: null,
+        viewNote: null,
       };
       const opened: Partial<JobPane> = {
         sel: saved.id,
@@ -321,6 +324,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
         error: '',
         noteInput: noteFailed ? typedNote : '',
         noteEdit: null,
+        viewNote: null,
         form: formFromJob(saved, destKind, null, null),
         formFor: saved.id,
         ...(noteFailed ? { tab: 'notes' as const } : {}),
