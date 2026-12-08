@@ -189,107 +189,109 @@ export function PortingPage() {
               )}
             </div>
 
-            <div className="port-grid">
-              {pane.draft && (
+            <div className="port-body">
+              <div className="port-grid">
+                {pane.draft && (
+                  <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                    <label className="lbl">Client *</label>
+                    <select
+                      className="fi"
+                      value={f.client_id}
+                      onChange={(e) => actions.setField('client_id', e.target.value)}
+                    >
+                      <option value="">— select client —</option>
+                      {(data?.clients ?? []).map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {clientName(c)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <div className="form-group" style={{ gridColumn: '1/-1' }}>
-                  <label className="lbl">Client *</label>
+                  <label className="lbl">Ticket link</label>
+                  <input
+                    className="fi"
+                    autoComplete="off"
+                    value={f.ticket_url}
+                    placeholder="Paste the Assist Portal link — the REQ number is filled in for you"
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setTicketUrl(e.target.value)}
+                  />
+                  {pane.urlHint && (
+                    <div className="form-error" style={{ marginTop: 4 }}>
+                      {pane.urlHint}
+                    </div>
+                  )}
+                </div>
+                <div className="form-group">
+                  <label className="lbl">Ticket number</label>
+                  <input
+                    className="fi"
+                    autoComplete="off"
+                    value={f.phone_numbers}
+                    placeholder="Blank = TBC (Pending only)"
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setField('phone_numbers', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="lbl">Losing carrier *</label>
+                  <input
+                    className="fi"
+                    value={f.losing_carrier}
+                    placeholder="e.g. Telstra"
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setField('losing_carrier', e.target.value)}
+                  />
+                </div>
+                <div className="form-group half">
+                  <label className="lbl">Port date</label>
+                  <input
+                    className="fi"
+                    type="date"
+                    value={f.port_date}
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setField('port_date', e.target.value)}
+                  />
+                </div>
+                <div className="form-group half">
+                  <label className="lbl">Port time</label>
+                  <input
+                    className="fi"
+                    type="time"
+                    value={f.port_time}
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setField('port_time', e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="lbl">Status</label>
                   <select
                     className="fi"
-                    value={f.client_id}
-                    onChange={(e) => actions.setField('client_id', e.target.value)}
+                    value={f.status}
+                    disabled={!canEdit}
+                    onChange={(e) => actions.setField('status', e.target.value)}
                   >
-                    <option value="">— select client —</option>
-                    {(data?.clients ?? []).map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {clientName(c)}
+                    {PORTING_STATUSES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
                       </option>
                     ))}
                   </select>
                 </div>
-              )}
-              <div className="form-group" style={{ gridColumn: '1/-1' }}>
-                <label className="lbl">Ticket link</label>
-                <input
-                  className="fi"
-                  autoComplete="off"
-                  value={f.ticket_url}
-                  placeholder="Paste the Assist Portal link — the REQ number is filled in for you"
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setTicketUrl(e.target.value)}
-                />
-                {pane.urlHint && (
-                  <div className="form-error" style={{ marginTop: 4 }}>
-                    {pane.urlHint}
-                  </div>
-                )}
               </div>
-              <div className="form-group">
-                <label className="lbl">Ticket number</label>
-                <input
-                  className="fi"
-                  autoComplete="off"
-                  value={f.phone_numbers}
-                  placeholder="Blank = TBC (Pending only)"
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setField('phone_numbers', e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="lbl">Losing carrier *</label>
-                <input
-                  className="fi"
-                  value={f.losing_carrier}
-                  placeholder="e.g. Telstra"
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setField('losing_carrier', e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="lbl">Port date</label>
-                <input
-                  className="fi"
-                  type="date"
-                  value={f.port_date}
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setField('port_date', e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="lbl">Port time</label>
-                <input
-                  className="fi"
-                  type="time"
-                  value={f.port_time}
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setField('port_time', e.target.value)}
-                />
-              </div>
-              <div className="form-group">
-                <label className="lbl">Status</label>
-                <select
-                  className="fi"
-                  value={f.status}
-                  disabled={!canEdit}
-                  onChange={(e) => actions.setField('status', e.target.value)}
-                >
-                  {PORTING_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
 
-            <div className="form-group port-notes-group" style={{ marginTop: 12 }}>
-              <label className="lbl">Notes</label>
-              <textarea
-                className="fi"
-                placeholder="Any notes about this port..."
-                value={f.notes}
-                disabled={!canEdit}
-                onChange={(e) => actions.setField('notes', e.target.value)}
-              />
+              <div className="form-group port-notes-group">
+                <label className="lbl">Notes</label>
+                <textarea
+                  className="fi"
+                  placeholder="Any notes about this port..."
+                  value={f.notes}
+                  disabled={!canEdit}
+                  onChange={(e) => actions.setField('notes', e.target.value)}
+                />
+              </div>
             </div>
 
             {pane.error && <div className="form-error">{pane.error}</div>}

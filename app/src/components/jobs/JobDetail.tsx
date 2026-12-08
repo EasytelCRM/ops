@@ -116,245 +116,247 @@ export function JobDetail({
         )}
       </div>
 
-      <div className="port-grid">
-        {draft && (
-          <div className="form-group" style={{ gridColumn: '1/-1' }}>
-            <label className="lbl">Client *</label>
+      <div className="port-body">
+        <div className="port-grid">
+          {draft && (
+            <div className="form-group" style={{ gridColumn: '1/-1' }}>
+              <label className="lbl">Client *</label>
+              <select
+                className="fi"
+                value={f.client_id}
+                onChange={(e) => {
+                  // Sites belong to a client, so the site picker starts over
+                  setField('client_id', e.target.value);
+                  setField('site_id', '');
+                }}
+              >
+                <option value="">— select client —</option>
+                {/* Cancelled accounts are left out, unless the draft was opened from one's profile */}
+                {(data?.clients ?? [])
+                  .filter((c) => !c.cancelled_date || c.id === f.client_id)
+                  .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {clientName(c)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="form-group half">
+            <label className="lbl">Type *</label>
             <select
               className="fi"
-              value={f.client_id}
-              onChange={(e) => {
-                // Sites belong to a client, so the site picker starts over
-                setField('client_id', e.target.value);
-                setField('site_id', '');
-              }}
+              value={f.type}
+              disabled={techDraft || ro}
+              onChange={(e) => setField('type', e.target.value)}
             >
-              <option value="">— select client —</option>
-              {/* Cancelled accounts are left out, unless the draft was opened from one's profile */}
-              {(data?.clients ?? [])
-                .filter((c) => !c.cancelled_date || c.id === f.client_id)
-                .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {clientName(c)}
+              <option>New Install</option>
+              <option>Service</option>
+            </select>
+          </div>
+
+          <div className="form-group half">
+            <label className="lbl">Status *</label>
+            <select
+              className="fi"
+              value={f.status}
+              disabled={ro}
+              onChange={(e) => setField('status', e.target.value)}
+            >
+              {statuses.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </div>
+
+          {!isInstall && (
+            <>
+              <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                <label className="lbl">Title *</label>
+                <input
+                  className="fi"
+                  value={f.title}
+                  placeholder="e.g. NBN line installation"
+                  disabled={ro}
+                  onChange={(e) => setField('title', e.target.value)}
+                />
+              </div>
+              <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                <label className="lbl">Ticket link</label>
+                <input
+                  className="fi"
+                  autoComplete="off"
+                  value={f.ticket_url}
+                  placeholder="Paste the Assist Portal link"
+                  disabled={ro}
+                  onChange={(e) => setField('ticket_url', e.target.value)}
+                />
+              </div>
+            </>
+          )}
+
+          <div className="form-group">
+            <label className="lbl">Site</label>
+            <select
+              className="fi"
+              value={f.site_id}
+              disabled={ro}
+              onChange={(e) => setField('site_id', e.target.value)}
+            >
+              <option value="">— none —</option>
+              {sites.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name}
                 </option>
               ))}
             </select>
           </div>
-        )}
 
-        <div className="form-group">
-          <label className="lbl">Type *</label>
-          <select
-            className="fi"
-            value={f.type}
-            disabled={techDraft || ro}
-            onChange={(e) => setField('type', e.target.value)}
-          >
-            <option>New Install</option>
-            <option>Service</option>
-          </select>
-        </div>
+          <div className="form-group">
+            <label className="lbl">Assigned to</label>
+            <select
+              className="fi"
+              value={techDraft ? (user?.id ?? '') : f.assigned_to}
+              disabled={techDraft || ro}
+              onChange={(e) => setField('assigned_to', e.target.value)}
+            >
+              <StaffOptions profiles={profiles} selectedId={f.assigned_to} />
+            </select>
+          </div>
 
-        <div className="form-group">
-          <label className="lbl">Status *</label>
-          <select
-            className="fi"
-            value={f.status}
-            disabled={ro}
-            onChange={(e) => setField('status', e.target.value)}
-          >
-            {statuses.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </div>
+          <div className="form-group">
+            <label className="lbl">Due date</label>
+            <input
+              className="fi"
+              type="date"
+              value={f.due_date}
+              disabled={ro}
+              onChange={(e) => setField('due_date', e.target.value)}
+            />
+          </div>
 
-        {!isInstall && (
-          <>
-            <div className="form-group" style={{ gridColumn: '1/-1' }}>
-              <label className="lbl">Title *</label>
-              <input
-                className="fi"
-                value={f.title}
-                placeholder="e.g. NBN line installation"
-                disabled={ro}
-                onChange={(e) => setField('title', e.target.value)}
-              />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1/-1' }}>
-              <label className="lbl">Ticket link</label>
-              <input
-                className="fi"
-                autoComplete="off"
-                value={f.ticket_url}
-                placeholder="Paste the Assist Portal link"
-                disabled={ro}
-                onChange={(e) => setField('ticket_url', e.target.value)}
-              />
-            </div>
-          </>
-        )}
-
-        <div className="form-group">
-          <label className="lbl">Site</label>
-          <select
-            className="fi"
-            value={f.site_id}
-            disabled={ro}
-            onChange={(e) => setField('site_id', e.target.value)}
-          >
-            <option value="">— none —</option>
-            {sites.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label className="lbl">Assigned to</label>
-          <select
-            className="fi"
-            value={techDraft ? (user?.id ?? '') : f.assigned_to}
-            disabled={techDraft || ro}
-            onChange={(e) => setField('assigned_to', e.target.value)}
-          >
-            <StaffOptions profiles={profiles} selectedId={f.assigned_to} />
-          </select>
-        </div>
-
-        <div className="form-group">
-          <label className="lbl">Due date</label>
-          <input
-            className="fi"
-            type="date"
-            value={f.due_date}
-            disabled={ro}
-            onChange={(e) => setField('due_date', e.target.value)}
-          />
-        </div>
-
-        {!isInstall && (
-          <>
-            <div className="form-group">
-              <label className="lbl">Cost ($)</label>
-              <input
-                className="fi"
-                type="number"
-                step="1"
-                min="0"
-                value={f.cost}
-                placeholder="0"
-                disabled={ro}
-                onChange={(e) => setField('cost', e.target.value)}
-              />
-            </div>
-            {!draft && (
-              <>
-                <div className="form-group">
-                  <label className="lbl">Created</label>
-                  <input
-                    className="fi"
-                    type="datetime-local"
-                    value={f.created_at}
-                    disabled={createdLock}
-                    onChange={(e) => setField('created_at', e.target.value)}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="lbl">Created by</label>
-                  <select
-                    className="fi"
-                    value={f.created_by}
-                    disabled={createdLock}
-                    onChange={(e) => setField('created_by', e.target.value)}
-                  >
-                    <StaffOptions
-                      profiles={profiles}
-                      selectedId={f.created_by}
-                      emptyLabel="— Unknown —"
-                    />
-                  </select>
-                </div>
-              </>
-            )}
-          </>
-        )}
-
-        {isInstall && (
-          <>
-            <div className="form-group">
-              <label className="lbl">Approval date *</label>
-              <input
-                className="fi"
-                type="date"
-                value={f.approval_date}
-                disabled={ro}
-                onChange={(e) => setField('approval_date', e.target.value)}
-              />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1/-1' }}>
-              <label className="lbl">Services sold</label>
-              <div className="checkbox-group">
-                {JOB_SVCS.map(([col, label]) => (
-                  <label className="checkbox-label" key={col}>
-                    <input
-                      type="checkbox"
-                      checked={f[col]}
-                      disabled={ro}
-                      onChange={(e) => setField(col, e.target.checked)}
-                    />{' '}
-                    {label}
-                  </label>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-      </div>
-
-      <div className="form-group port-notes-group jd-notes" style={{ marginTop: 12 }}>
-        <div className="jd-tabs">
-          {tab('desc', 'Description')}
-          {tab(
-            'notes',
+          {!isInstall && (
             <>
-              Job notes{' '}
-              {!draft && <span className="tab-count">{noteCount}</span>}
-            </>,
+              <div className="form-group">
+                <label className="lbl">Cost ($)</label>
+                <input
+                  className="fi"
+                  type="number"
+                  step="1"
+                  min="0"
+                  value={f.cost}
+                  placeholder="0"
+                  disabled={ro}
+                  onChange={(e) => setField('cost', e.target.value)}
+                />
+              </div>
+              {!draft && (
+                <>
+                  <div className="form-group">
+                    <label className="lbl">Created</label>
+                    <input
+                      className="fi"
+                      type="datetime-local"
+                      value={f.created_at}
+                      disabled={createdLock}
+                      onChange={(e) => setField('created_at', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="lbl">Created by</label>
+                    <select
+                      className="fi"
+                      value={f.created_by}
+                      disabled={createdLock}
+                      onChange={(e) => setField('created_by', e.target.value)}
+                    >
+                      <StaffOptions
+                        profiles={profiles}
+                        selectedId={f.created_by}
+                        emptyLabel="— Unknown —"
+                      />
+                    </select>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {isInstall && (
+            <>
+              <div className="form-group">
+                <label className="lbl">Approval date *</label>
+                <input
+                  className="fi"
+                  type="date"
+                  value={f.approval_date}
+                  disabled={ro}
+                  onChange={(e) => setField('approval_date', e.target.value)}
+                />
+              </div>
+              <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                <label className="lbl">Services sold</label>
+                <div className="checkbox-group">
+                  {JOB_SVCS.map(([col, label]) => (
+                    <label className="checkbox-label" key={col}>
+                      <input
+                        type="checkbox"
+                        checked={f[col]}
+                        disabled={ro}
+                        onChange={(e) => setField(col, e.target.checked)}
+                      />{' '}
+                      {label}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </>
           )}
         </div>
-        <textarea
-          className="fi"
-          placeholder="Job details..."
-          value={f.description}
-          disabled={ro}
-          style={{ display: pane.tab === 'desc' ? '' : 'none' }}
-          onChange={(e) => setField('description', e.target.value)}
-        />
-        <div className="jn-wrap" style={{ display: pane.tab === 'notes' ? '' : 'none' }}>
-          {draft ? (
-            <NoteCompose
-              value={pane.noteInput}
-              onChange={(v) => setPane(kind, { noteInput: v })}
-              placeholder="Add a note: what's been agreed, access details, anything to follow up…"
-              hint="Saved as the first note when you log the job"
-            />
-          ) : (
-            <JobNotes
-              kind={kind}
-              rec={rec!}
-              notes={notes}
-              loading={notesLoading}
-              profiles={profiles}
-              readOnly={ro}
-            />
-          )}
+
+        <div className="form-group port-notes-group jd-notes">
+          <div className="jd-tabs">
+            {tab('desc', 'Description')}
+            {tab(
+              'notes',
+              <>
+                Job notes{' '}
+                {!draft && <span className="tab-count">{noteCount}</span>}
+              </>,
+            )}
+          </div>
+          <textarea
+            className="fi"
+            placeholder="Job details..."
+            value={f.description}
+            disabled={ro}
+            style={{ display: pane.tab === 'desc' ? '' : 'none' }}
+            onChange={(e) => setField('description', e.target.value)}
+          />
+          <div className="jn-wrap" style={{ display: pane.tab === 'notes' ? '' : 'none' }}>
+            {draft ? (
+              <NoteCompose
+                value={pane.noteInput}
+                onChange={(v) => setPane(kind, { noteInput: v })}
+                placeholder="Add a note: what's been agreed, access details, anything to follow up…"
+                hint="Saved as the first note when you log the job"
+              />
+            ) : (
+              <JobNotes
+                kind={kind}
+                rec={rec!}
+                notes={notes}
+                loading={notesLoading}
+                profiles={profiles}
+                readOnly={ro}
+              />
+            )}
+          </div>
         </div>
       </div>
 
-      {pane.error && <div className="form-error">{pane.error}</div>}
+      {pane.error &&<div className="form-error">{pane.error}</div>}
 
       {ro ? (
         <ReadOnlyBar message="Read only — add a note to update this job." />

@@ -328,6 +328,13 @@ select.fi { cursor: pointer; }
 .port-det label.lbl { margin-bottom: 3px; }
 .port-det input.fi, .port-det select.fi { padding-top: 6px; padding-bottom: 6px; }
 .jd-notes { min-height: 160px; }
+/* Fields in a column on the left, so the notes / description box gets the pane's full height.
+   Fields take a whole row unless marked .half (natural pairs such as date + time). */
+.port-body { display: flex; gap: 1.25rem; flex: 1; min-height: 0; margin: 10px 0 14px; padding-top: 10px; border-top: 1px solid var(--border); }
+.port-body > .port-grid { flex: none; width: 280px; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start; margin-top: 0; padding: 0 1.25rem 0 0; border-top: none; border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
+.port-body > .port-grid > .form-group:not(.half) { grid-column: 1/-1; }
+.port-body .checkbox-group { gap: 8px 14px; }
+.port-body > .port-notes-group { min-width: 0; margin-bottom: 0; }
 .jd-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .jd-tab { padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; }
 .jd-tab:hover { color: var(--text2); }
@@ -392,6 +399,11 @@ input.fi.cln-edit-title { font-size: 22px; font-weight: 600; margin-bottom: 6px;
   .port-list-card { max-height: 340px; }
   .port-detail { display: block; overflow: visible; }
   .port-notes-group textarea { flex: none; min-height: 150px; resize: vertical; }
+  /* Fields back above the notes, as a wrapping grid */
+  .port-body { display: block; }
+  .port-body > .port-grid { width: auto; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px 1.25rem; padding: 0; border-right: none; overflow: visible; }
+  .port-body > .port-grid > .form-group:not(.half) { grid-column: auto; }
+  .port-body > .port-notes-group { margin-top: 12px; }
   /* No box-in-a-scrolling-page on touch screens: the log grows and the page scrolls */
   .jn-wrap { min-height: 0; }
   .jn-list { overflow: visible; }
