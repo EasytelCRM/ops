@@ -331,8 +331,17 @@ select.fi { cursor: pointer; }
 /* Fields in a column on the left, so the notes / description box gets the pane's full height.
    Fields take a whole row unless marked .half (natural pairs such as date + time). */
 .port-body { display: flex; gap: 1.25rem; flex: 1; min-height: 0; margin: 10px 0 14px; padding-top: 10px; border-top: 1px solid var(--border); }
-.port-body > .port-grid { flex: none; width: 280px; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start; margin-top: 0; padding: 0 1.25rem 0 0; border-top: none; border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
-.port-body > .port-grid > .form-group:not(.half) { grid-column: 1/-1; }
+/* The left column is the grid itself (porting) or .port-side: the grid with the note history under it */
+.port-body > .port-grid, .port-side { flex: none; width: 320px; padding-right: 1.25rem; border-right: 1px solid var(--border); overflow-y: auto; min-height: 0; }
+.port-body > .port-grid, .port-side > .port-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; align-content: start; margin-top: 0; padding-top: 0; border-top: none; }
+.port-body > .port-grid > .form-group:not(.half), .port-side > .port-grid > .form-group:not(.half) { grid-column: 1/-1; }
+.port-side { display: flex; flex-direction: column; }
+/* Note history runs on under the fields; the column scrolls as one, so there's never a box-in-a-box */
+.port-side > .port-history { flex: none; min-height: 0; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border); }
+.port-side > .port-history .jn-list { flex: none; overflow: visible; }
+/* The notes tab is now just the add box, so it gets the full height */
+.port-notes-group .jn-wrap > .jn-compose { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.port-notes-group .jn-wrap > .jn-compose textarea, .port-notes-group .jn-wrap > .jn-compose.big textarea { flex: 1; min-height: 120px; resize: none; }
 .port-body .checkbox-group { gap: 8px 14px; }
 .port-body > .port-notes-group { min-width: 0; margin-bottom: 0; }
 /* Assigned to: one chip per person, and a dropdown to add another */
@@ -407,8 +416,10 @@ input.fi.cln-edit-title { font-size: 22px; font-weight: 600; margin-bottom: 6px;
   .port-notes-group textarea { flex: none; min-height: 150px; resize: vertical; }
   /* Fields back above the notes, as a wrapping grid */
   .port-body { display: block; }
-  .port-body > .port-grid { width: auto; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px 1.25rem; padding: 0; border-right: none; overflow: visible; }
-  .port-body > .port-grid > .form-group:not(.half) { grid-column: auto; }
+  .port-body > .port-grid, .port-side { width: auto; padding-right: 0; border-right: none; overflow: visible; }
+  .port-body > .port-grid, .port-side > .port-grid { grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 10px 1.25rem; }
+  .port-body > .port-grid > .form-group:not(.half), .port-side > .port-grid > .form-group:not(.half) { grid-column: auto; }
+  .port-notes-group .jn-wrap > .jn-compose textarea, .port-notes-group .jn-wrap > .jn-compose.big textarea { flex: none; min-height: 150px; resize: vertical; }
   .port-body > .port-notes-group { margin-top: 12px; }
   /* No box-in-a-scrolling-page on touch screens: the log grows and the page scrolls */
   .jn-wrap { min-height: 0; }

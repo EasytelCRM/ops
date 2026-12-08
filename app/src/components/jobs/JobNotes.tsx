@@ -34,11 +34,13 @@ export async function insertJobNote(jobId: string, text: string, userId: string 
 }
 
 /**
- * A job's note log: the add box, the entries, and the old `jobs.job_notes` text box
- * pinned underneath as read-only history so nothing written before the log existed
- * goes missing.
+ * A job's note log, in two parts the detail pane places apart: `compose` is the add box
+ * (the Job notes tab, full height), `history` the entries plus the old `jobs.job_notes`
+ * text pinned underneath as read-only history (the left column, under the fields). Both
+ * read and write the same pane state, so a note typed in one shows up in the other.
  */
 export function JobNotes({
+  part,
   kind,
   rec,
   notes,
@@ -46,6 +48,7 @@ export function JobNotes({
   profiles,
   readOnly,
 }: {
+  part: 'compose' | 'history';
   kind: JobKind;
   rec: JobRow;
   notes: JobNoteRow[];
@@ -164,8 +167,8 @@ export function JobNotes({
   const canEditNote = (n: NoteRow) =>
     isAdmin(profile) || (isOps(profile) && n.created_by === user?.id);
 
-  return (
-    <>
+  if (part === 'compose')
+    return (
       <NoteCompose
         value={pane.noteInput}
         onChange={(v) => setPane(kind, { noteInput: v })}
@@ -176,32 +179,35 @@ export function JobNotes({
             : 'Ctrl+Enter to add · or it goes in with Save changes'
         }
         onSubmit={() => void addNote()}
+        showSizeButton={false}
         actions={
           <button className="btn btn-sm" onClick={() => void addNote()}>
             <i className="ti ti-plus" /> Add note
           </button>
         }
       />
-      <div className="jn-list">
-        {loading && !notes.length ? (
-          <div className="jn-empty">Loading notes…</div>
-        ) : (
-          <NotesList
-            key={rec.id}
-            notes={notes}
-            profiles={profiles}
-            visible={JN_VISIBLE}
-            emptyText="No notes yet. Add the first update above."
-            legacy={{ text: (rec.job_notes || '').trim(), canEdit: isAdmin(profile) }}
-            canEdit={canEditNote}
-            canDelete={() => isAdmin(profile)}
-            edit={pane.noteEdit}
-            onEditChange={(e) => setPane(kind, { noteEdit: e })}
-            onSaveEdit={() => void saveEdit()}
-            onDelete={(id) => void deleteNote(id)}
-          />
-        )}
-      </div>
-    </>
+    );
+
+  return (
+    <div className="jn-list">
+      {loading && !notes.length ? (
+        <div className="jn-empty">Loading notes…</div>
+      ) : (
+        <NotesList
+          key={rec.id}
+          notes={notes}
+          profiles={profiles}
+          visible={JN_VISIBLE}
+          emptyText="No notes yet. Add the first one in the Job notes tab."
+          legacy={{ text: (rec.job_notes || '').trim(), canEdit: isAdmin(profile) }}
+          canEdit={canEditNote}
+          canDelete={() => isAdmin(profile)}
+          edit={pane.noteEdit}
+          onEditChange={(e) => setPane(kind, { noteEdit: e })}
+          onSaveEdit={() => void saveEdit()}
+          onDelete={(id) => void deleteNote(id)}
+        />
+      )}
+    </div>
   );
 }

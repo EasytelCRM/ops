@@ -36,16 +36,19 @@ export async function insertComplaintNote(
 }
 
 /**
- * A complaint's note log. The same append-only log as job notes, minus the "Earlier
- * notes" entry — complaints never had an old free-text box to carry over. Anyone may
+ * A complaint's note log, split like JobNotes: `compose` is the add box (the Complaint
+ * notes tab), `history` the entries (the left column). The same append-only log as job
+ * notes, minus the "Earlier notes" entry — complaints never had an old free-text box to carry over. Anyone may
  * edit their own note here, which is looser than the client and job logs.
  */
 export function ComplaintNotes({
+  part,
   complaintId,
   notes,
   loading,
   profiles,
 }: {
+  part: 'compose' | 'history';
   complaintId: string;
   notes: ComplaintNoteRow[];
   loading: boolean;
@@ -152,39 +155,42 @@ export function ComplaintNotes({
   // Anyone may edit their own complaint note; admins may edit any
   const canEditNote = (n: NoteRow) => isAdmin(profile) || n.created_by === user?.id;
 
-  return (
-    <>
+  if (part === 'compose')
+    return (
       <NoteCompose
         value={pane.noteInput}
         onChange={(v) => setComplaint({ noteInput: v })}
         placeholder="Add a note: call outcome, TIO correspondence, resolution offered…"
         hint="Ctrl+Enter to add · or it goes in with Save changes"
         onSubmit={() => void addNote()}
+        showSizeButton={false}
         actions={
           <button className="btn btn-sm" onClick={() => void addNote()}>
             <i className="ti ti-plus" /> Add note
           </button>
         }
       />
-      <div className="jn-list">
-        {loading && !notes.length ? (
-          <div className="jn-empty">Loading notes…</div>
-        ) : (
-          <NotesList
-            key={complaintId}
-            notes={notes}
-            profiles={profiles}
-            visible={JN_VISIBLE}
-            emptyText="No notes yet. Add the first update above."
-            canEdit={canEditNote}
-            canDelete={() => isAdmin(profile)}
-            edit={pane.noteEdit}
-            onEditChange={(e) => setComplaint({ noteEdit: e })}
-            onSaveEdit={() => void saveEdit()}
-            onDelete={(id) => void deleteNote(id)}
-          />
-        )}
-      </div>
-    </>
+    );
+
+  return (
+    <div className="jn-list">
+      {loading && !notes.length ? (
+        <div className="jn-empty">Loading notes…</div>
+      ) : (
+        <NotesList
+          key={complaintId}
+          notes={notes}
+          profiles={profiles}
+          visible={JN_VISIBLE}
+          emptyText="No notes yet. Add the first one in the Complaint notes tab."
+          canEdit={canEditNote}
+          canDelete={() => isAdmin(profile)}
+          edit={pane.noteEdit}
+          onEditChange={(e) => setComplaint({ noteEdit: e })}
+          onSaveEdit={() => void saveEdit()}
+          onDelete={(id) => void deleteNote(id)}
+        />
+      )}
+    </div>
   );
 }

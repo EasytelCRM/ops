@@ -202,82 +202,96 @@ export function ComplaintsPage() {
             </div>
 
             <div className="port-body">
-              <div className="port-grid">
-                {pane.draft && (
-                  <div className="form-group" style={{ gridColumn: '1/-1' }}>
-                    <label className="lbl">Client *</label>
+              <div className="port-side">
+                <div className="port-grid">
+                  {pane.draft && (
+                    <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                      <label className="lbl">Client *</label>
+                      <select
+                        className="fi"
+                        value={f.client_id}
+                        onChange={(e) => actions.setField('client_id', e.target.value)}
+                      >
+                        <option value="">— select client —</option>
+                        {(data?.clients ?? []).map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {clientName(c)}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                  <div className="form-group">
+                    <label className="lbl">TIO reference</label>
+                    <input
+                      className="fi"
+                      autoComplete="off"
+                      value={f.tio_ref}
+                      placeholder="e.g. CRM:2026/10/04412"
+                      onChange={(e) => actions.setField('tio_ref', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="lbl">Complainant</label>
+                    <input
+                      className="fi"
+                      autoComplete="off"
+                      value={f.complainant}
+                      placeholder="Customer name"
+                      onChange={(e) => actions.setField('complainant', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group half">
+                    <label className="lbl">Open date *</label>
+                    <input
+                      className="fi"
+                      type="date"
+                      value={f.open_date}
+                      onChange={(e) => actions.setField('open_date', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group half">
+                    <label className="lbl">Closed date</label>
+                    <input
+                      className="fi"
+                      type="date"
+                      value={f.closed_date}
+                      onChange={(e) => actions.setField('closed_date', e.target.value)}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="lbl">Status *</label>
                     <select
                       className="fi"
-                      value={f.client_id}
-                      onChange={(e) => actions.setField('client_id', e.target.value)}
+                      value={f.status}
+                      onChange={(e) => actions.setStatus(e.target.value)}
                     >
-                      <option value="">— select client —</option>
-                      {(data?.clients ?? []).map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {clientName(c)}
-                        </option>
+                      {COMPLAINT_STATUSES.map((s) => (
+                        <option key={s}>{s}</option>
                       ))}
                     </select>
                   </div>
+                  <div className="form-group">
+                    <label className="lbl">Assigned to</label>
+                    <AssigneePicker
+                      profiles={profiles}
+                      value={f.assignees}
+                      onChange={(ids) => actions.setField('assignees', ids)}
+                    />
+                  </div>
+                </div>
+                {!pane.draft && (
+                  <div className="form-group port-notes-group port-history">
+                    <label className="lbl">Note history</label>
+                    <ComplaintNotes
+                      part="history"
+                      complaintId={sel!.id}
+                      notes={notes}
+                      loading={notesLoading}
+                      profiles={profiles}
+                    />
+                  </div>
                 )}
-                <div className="form-group">
-                  <label className="lbl">TIO reference</label>
-                  <input
-                    className="fi"
-                    autoComplete="off"
-                    value={f.tio_ref}
-                    placeholder="e.g. CRM:2026/10/04412"
-                    onChange={(e) => actions.setField('tio_ref', e.target.value)}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="lbl">Complainant</label>
-                  <input
-                    className="fi"
-                    autoComplete="off"
-                    value={f.complainant}
-                    placeholder="Customer name"
-                    onChange={(e) => actions.setField('complainant', e.target.value)}
-                  />
-                </div>
-                <div className="form-group half">
-                  <label className="lbl">Open date *</label>
-                  <input
-                    className="fi"
-                    type="date"
-                    value={f.open_date}
-                    onChange={(e) => actions.setField('open_date', e.target.value)}
-                  />
-                </div>
-                <div className="form-group half">
-                  <label className="lbl">Closed date</label>
-                  <input
-                    className="fi"
-                    type="date"
-                    value={f.closed_date}
-                    onChange={(e) => actions.setField('closed_date', e.target.value)}
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="lbl">Status *</label>
-                  <select
-                    className="fi"
-                    value={f.status}
-                    onChange={(e) => actions.setStatus(e.target.value)}
-                  >
-                    {COMPLAINT_STATUSES.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="lbl">Assigned to</label>
-                  <AssigneePicker
-                    profiles={profiles}
-                    value={f.assignees}
-                    onChange={(ids) => actions.setField('assignees', ids)}
-                  />
-                </div>
               </div>
 
               <div className="form-group port-notes-group jd-notes">
@@ -304,9 +318,11 @@ export function ComplaintsPage() {
                       onChange={(v) => setComplaint({ noteInput: v })}
                       placeholder="Add a note: how the complaint came in, what's been agreed, next steps…"
                       hint="Saved as the first note when you log the complaint"
+                      showSizeButton={false}
                     />
                   ) : (
                     <ComplaintNotes
+                      part="compose"
                       complaintId={sel!.id}
                       notes={notes}
                       loading={notesLoading}
