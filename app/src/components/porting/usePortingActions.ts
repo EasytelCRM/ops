@@ -56,7 +56,7 @@ export function usePortingActions(data: PortingData | undefined) {
     openRecord(rec);
   };
 
-  const newDraft = async (clientId?: string) => {
+  const newDraft = async (clientId?: string, jobId?: string) => {
     if (!isAdminOrOps(profile)) return; // porting is read-only for techs
     if (!(await confirmDiscardPorting())) return;
     setPorting({
@@ -65,7 +65,7 @@ export function usePortingActions(data: PortingData | undefined) {
       dirty: false,
       error: '',
       urlHint: '',
-      form: formFromPorting(null, clientId ?? null),
+      form: formFromPorting(null, clientId ?? null, jobId ?? null),
       formFor: '',
     });
   };
@@ -141,6 +141,7 @@ export function usePortingActions(data: PortingData | undefined) {
         port_time: f.port_time || null,
         status: f.status,
         notes: f.notes.trim() || null,
+        job_id: f.job_id || null,
       };
       let saved: PortingRow;
       if (rec) {
@@ -153,6 +154,7 @@ export function usePortingActions(data: PortingData | undefined) {
           port_time: rec.port_time,
           status: rec.status,
           notes: rec.notes,
+          job_id: rec.job_id ?? null,
         };
         const { error } = await sb.from('porting').update(payload).eq('id', rec.id);
         if (error) throw error;
@@ -181,6 +183,7 @@ export function usePortingActions(data: PortingData | undefined) {
       });
       void queryClient.invalidateQueries({ queryKey: ['porting'] });
       void queryClient.invalidateQueries({ queryKey: ['client', saved.client_id] });
+      void queryClient.invalidateQueries({ queryKey: ['installTracker'] });
     } catch (e) {
       toast(`Save failed: ${(e as Error).message}`, 'error');
     } finally {

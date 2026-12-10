@@ -53,7 +53,7 @@ export type Client = ServiceFlags & {
   account_number: string | null;
   phone: string | null;
   email: string | null;
-  /** Outright sale, no recurring billing — and so no account number. */
+  /** Outright sale, no recurring billing â€” and so no account number. */
   hardware_only: boolean | null;
   cancelled_date: string | null;
   cred_router: string | null;
@@ -121,6 +121,8 @@ export type Job = ServiceFlags & {
   /** Installs carried over from the old client services: never a deal. */
   legacy: boolean | null;
   ticket_url: string | null;
+  /** The install this port is part of, if any (optional). Drives the Install Tracker's Porting step. */
+  job_id?: string | null;
   created_at: string | null;
   created_by?: string | null;
 };
@@ -147,6 +149,8 @@ export type Porting = {
   status: string | null;
   notes: string | null;
   ticket_url: string | null;
+  /** The install this port is part of, if any (optional). Drives the Install Tracker's Porting step. */
+  job_id?: string | null;
   created_at: string | null;
   created_by?: string | null;
 };
@@ -260,7 +264,7 @@ export type CallStatsRow = {
 };
 
 /**
- * "You just answered a call from …", written by the webex-call-event Edge Function.
+ * "You just answered a call from â€¦", written by the webex-call-event Edge Function.
  * Each user can read only their own; the app never writes them.
  */
 export type ScreenPop = {
@@ -368,6 +372,60 @@ export type QaInboxStatus = {
   last_checked_at: string;
 };
 
+/**
+ * A done step of an install. Admin and ops add and remove the manual ones (qa_call,
+ * provision, job_notes, billing); the database keeps booked, porting and nbn (auto).
+ */
+export type InstallStep = {
+  job_id: string;
+  step: 'qa_call' | 'booked' | 'provision' | 'porting' | 'nbn' | 'job_notes' | 'billing';
+  done_at: string;
+  done_by: string | null;
+  auto: boolean;
+};
+
+/**
+ * One saved value of a client's credential card: the current one and the 2 before it.
+ * Written only by a trigger on clients. saved_at is null for values saved before
+ * history was kept.
+ */
+export type ClientCredHistory = {
+  id: string;
+  client_id: string;
+  field: 'router' | 'phone' | 'other';
+  value: string;
+  saved_at: string | null;
+  saved_by: string | null;
+};
+
+/** A non-legacy install with what the Install Tracker shows (view install_tracker). */
+export type InstallTrackerRow = ServiceFlags & {
+  id: string;
+  client_id: string;
+  site_id: string | null;
+  status: string | null;
+  assignees: string[];
+  created_at: string;
+  approval_date: string | null;
+  due_date: string | null;
+  completed_date: string | null;
+  company: string;
+  trading_name: string | null;
+  /** The day the paperwork reached QA triage, else the approval date (YYYY-MM-DD). */
+  approved_on: string;
+  /**
+   * Porting tickets linked to this install: how many are not cancelled, how many of those
+   * are lodged (have a ticket link, or are Complete), how many are cancelled and how many
+   * are Complete. All cancelled means no port is needed.
+   */
+  ports_total: number;
+  ports_lodged: number;
+  ports_cancelled: number;
+  ports_complete: number;
+  /** Done steps by key. Approved is not stored. */
+  steps: Partial<Record<InstallStep['step'], { at: string; by: string | null; auto: boolean }>>;
+};
+
 type Table<Row, Ins = Partial<Row>, Upd = Partial<Row>> = {
   Row: Row;
   Insert: Ins;
@@ -396,8 +454,12 @@ export type Database = {
       deals: Table<Deal, Partial<Deal> & { client_id: string; brand: DealBrand; deal_type: DealType }>;
       deal_imports: Table<DealImport>;
       qa_inbox_status: Table<QaInboxStatus>;
+      install_steps: Table<InstallStep, Pick<InstallStep, 'job_id' | 'step'> & Partial<InstallStep>>;
+      client_cred_history: Table<ClientCredHistory>;
     };
-    Views: { [_ in never]: never };
+    Views: {
+      install_tracker: { Row: InstallTrackerRow; Relationships: [] };
+    };
     Functions: {
       /** Sales team totals for calls answered in [p_from, p_to), plus live status. Admin + wallboard. */
       call_stats: {

@@ -9,6 +9,8 @@ import type { PortingRow } from './porting';
 
 export interface PortingForm {
   client_id: string;
+  /** The install this port is part of; '' for none. */
+  job_id: string;
   ticket_url: string;
   /** The ticket number as typed; 'TBC' is stored but shown blank. */
   phone_numbers: string;
@@ -63,9 +65,14 @@ export function setPorting(patch: Partial<Store>) {
 
 export const usePortingPane = () => useSyncExternalStore(subscribe, getPorting);
 
-export function formFromPorting(rec: PortingRow | null, draftClient: string | null): PortingForm {
+export function formFromPorting(
+  rec: PortingRow | null,
+  draftClient: string | null,
+  draftJob: string | null = null,
+): PortingForm {
   return {
     client_id: rec?.client_id ?? draftClient ?? '',
+    job_id: rec ? (rec.job_id ?? '') : (draftJob ?? ''),
     ticket_url: rec?.ticket_url ?? '',
     phone_numbers: rec?.phone_numbers === 'TBC' ? '' : (rec?.phone_numbers ?? ''),
     losing_carrier: rec?.losing_carrier ?? '',

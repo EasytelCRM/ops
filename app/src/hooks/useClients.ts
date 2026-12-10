@@ -5,6 +5,7 @@ import { CLIENT_JOBS } from '../components/Badges';
 import type {
   Client,
   ClientContact,
+  ClientCredHistory,
   ClientNote,
   Complaint,
   Job,
@@ -111,7 +112,24 @@ export function useClientProfile(id: string | undefined, canSeeComplaints: boole
   });
 }
 
-export type ClientNoteRow = ClientNote & { profiles: { full_name: string | null } | null };
+/** The client's saved credential values (current + 2 before it, per card), newest first. */
+export function useCredHistory(clientId: string | undefined) {
+  return useQuery({
+    queryKey: ['credHistory', clientId],
+    enabled: !!clientId,
+    queryFn: async () => {
+      const { data, error } = await sb
+        .from('client_cred_history')
+        .select('*')
+        .eq('client_id', clientId!)
+        .order('saved_at', { ascending: false, nullsFirst: false });
+      if (error) throw error;
+      return (data ?? []) as ClientCredHistory[];
+    },
+  });
+}
+
+export type ClientNoteRow =ClientNote & { profiles: { full_name: string | null } | null };
 
 export function useClientNotes(clientId: string | undefined) {
   return useQuery({

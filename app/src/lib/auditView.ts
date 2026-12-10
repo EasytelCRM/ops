@@ -55,6 +55,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   is_primary: 'Primary contact',
   sales_rep: 'Sales rep',
   is_sales_rep: 'Sales rep',
+  step: 'Install step',
+  completed_date: 'Completed date',
 };
 
 /** Where a column means something different on one table, keyed table → column. */

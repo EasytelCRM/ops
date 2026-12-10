@@ -225,7 +225,8 @@ export function formFromExtracted(x: ExtractedDeal, profiles: Profile[]): Review
     site_name: str(x.site?.name) || 'Main Site',
     site_address: str(x.site?.address),
 
-    // The sales dashboard counts installs by approval date: the day the deal was signed
+    // The sales dashboard counts installs by approval date. The review page replaces this
+    // with the day the paperwork reached QA triage; the signed date is only the fallback.
     approval_date: str(x.signed_date),
     due_date: '',
     assigned_to: '',

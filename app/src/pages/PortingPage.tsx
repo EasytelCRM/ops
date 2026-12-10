@@ -5,9 +5,9 @@ import { PortingStatusBadge } from '../components/Badges';
 import { safeTicketUrl, TicketHeading } from '../components/Links';
 import { PortRow, ReadOnlyBar, SaveBar, SplitView } from '../components/split/SplitView';
 import { usePortingActions } from '../components/porting/usePortingActions';
-import { usePortingData } from '../hooks/usePorting';
+import { useClientInstalls, usePortingData } from '../hooks/usePorting';
 import { PORTING_STATUSES } from '../lib/porting';
-import { formFromPorting, setPorting, usePortingPane } from '../lib/portingPane';
+import { formFromPorting, getPorting, setPorting, usePortingPane } from '../lib/portingPane';
 import { daysOut, fmtDate } from '../lib/format';
 import { isAdminOrOps } from '../lib/roles';
 import { useAuth } from '../state/AuthProvider';
@@ -38,6 +38,7 @@ export function PortingPage() {
   // The client profile hands off with ?id= / ?new=, as openPortingPage did
   const paramId = params.get('id');
   const paramNew = params.get('new');
+  const paramJob = params.get('job'); // the Install Tracker's "Log ticket"
   useEffect(() => {
     if ((!paramId && !paramNew) || !data) return;
     setParams({}, { replace: true });
@@ -45,7 +46,7 @@ export function PortingPage() {
       const rec = ports.find((p) => p.id === paramId);
       if (rec) void actions.selectPorting(rec.id);
     } else if (paramNew) {
-      void actions.newDraft(paramNew);
+      void actions.newDraft(paramNew, paramJob ?? undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramId, paramNew, data]);
@@ -77,6 +78,16 @@ export function PortingPage() {
     [canEdit],
   );
   const f = pane.form;
+
+  // The client's installs, for the Install picker. A new ticket for a client with just
+  // one open install is linked to it; it can still be set to none.
+  const { data: installs } = useClientInstalls(f?.client_id);
+  const onlyOpen = (installs ?? []).filter((j) => j.status === 'Pending' || j.status === 'Incomplete');
+  const autoJob = pane.draft && onlyOpen.length === 1 ? onlyOpen[0].id : null;
+  useEffect(() => {
+    if (autoJob && !getPorting().form?.job_id) actions.setField('job_id', autoJob);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoJob]);
 
   return (
     <SplitView
@@ -197,7 +208,10 @@ export function PortingPage() {
                     <select
                       className="fi"
                       value={f.client_id}
-                      onChange={(e) => actions.setField('client_id', e.target.value)}
+                      onChange={(e) => {
+                        actions.setField('client_id', e.target.value);
+                        actions.setField('job_id', ''); // installs are per client
+                      }}
                     >
                       <option value="">— select client —</option>
                       {(data?.clients ?? []).map((c) => (
@@ -208,6 +222,27 @@ export function PortingPage() {
                     </select>
                   </div>
                 )}
+                <div className="form-group" style={{ gridColumn: '1/-1' }}>
+                  <label className="lbl">Install</label>
+                  <select
+                    className="fi"
+                    value={f.job_id}
+                    disabled={!canEdit || !f.client_id}
+                    title="Optional. Link the port to the install it is part of, so the Install Tracker can follow it."
+                    onChange={(e) => actions.setField('job_id', e.target.value)}
+                  >
+                    <option value="">None: not part of an install</option>
+                    {(installs ?? []).map((j) => (
+                      <option key={j.id} value={j.id}>
+                        Install logged {fmtDate(j.created_at)} · {j.status}
+                        {j.due_date ? ` · due ${fmtDate(j.due_date)}` : ''}
+                      </option>
+                    ))}
+                    {f.job_id && installs && !installs.some((j) => j.id === f.job_id) && (
+                      <option value={f.job_id}>Linked install</option>
+                    )}
+                  </select>
+                </div>
                 <div className="form-group" style={{ gridColumn: '1/-1' }}>
                   <label className="lbl">Ticket link</label>
                   <input

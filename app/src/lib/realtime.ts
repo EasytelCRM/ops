@@ -14,13 +14,17 @@ import { sb } from './supabase';
  * is not dirty, and the client modal reads its record once when it opens.
  */
 const AFFECTS: Record<string, string[]> = {
-  clients: ['clients', 'client', 'jobs', 'porting', 'complaints', 'dashboard', 'callLog'],
+  clients: ['clients', 'client', 'jobs', 'porting', 'complaints', 'dashboard', 'callLog', 'installTracker'],
   client_contacts: ['clients', 'client', 'callLog'],
   client_notes: ['clientNotes', 'client'],
   sites: ['client', 'jobs'],
-  jobs: ['jobs', 'dashboard', 'client', 'clients'],
+  jobs: ['jobs', 'dashboard', 'client', 'clients', 'installTracker'],
   job_notes: ['jobNotes', 'jobs'],
-  porting: ['porting', 'client'],
+  porting: ['porting', 'client', 'installTracker'],
+  // Install Tracker ticks (the database also adds and removes the automatic ones)
+  install_steps: ['installTracker'],
+  // Credential saves: the Credentials tab's history
+  client_cred_history: ['credHistory'],
   complaints: ['complaints', 'client'],
   complaint_notes: ['complaintNotes', 'complaints'],
   profiles: ['profiles'],
@@ -29,8 +33,8 @@ const AFFECTS: Record<string, string[]> = {
   // Every ring, answer and hang-up moves the sales call stats and the queue (After Hours) stats
   call_legs: ['callStats', 'queueCalls'],
   // QA booking imports: the waiting list (and its sidebar count), and each client's deals
-  deal_imports: ['dealImports'],
-  deals: ['deals'],
+  deal_imports: ['dealImports', 'installTracker'],
+  deals: ['deals', 'installTracker'],
   // Stamped by every inbox scan, for "last checked" on the QA Imports page
   qa_inbox_status: ['qaInboxStatus'],
 };

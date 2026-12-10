@@ -136,10 +136,11 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
   /**
    * A new install always has numbers to port, so its porting ticket is logged up front.
    * Ticket number and carrier are not known yet: TBC plus a blank carrier, which the
-   * Porting pane then insists on at the first save. Never throws — the job is already
-   * saved, and a "Save failed" here would invite a retry that duplicates it.
+   * Porting pane then insists on at the first save. It is linked to the install, for the
+   * Install Tracker. Never throws — the job is already saved, and a "Save failed" here
+   * would invite a retry that duplicates it.
    */
-  const createInstallPorting = async (clientId: string) => {
+  const createInstallPorting = async (clientId: string, jobId: string) => {
     try {
       const payload = {
         phone_numbers: 'TBC',
@@ -151,11 +152,11 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
       };
       const { data: row, error } = await sb
         .from('porting')
-        .insert({ ...payload, client_id: clientId, created_by: user?.id })
+        .insert({ ...payload, client_id: clientId, job_id: jobId, created_by: user?.id })
         .select('*,clients(company,trading_name,account_number)')
         .single();
       if (error) throw error;
-      await logAudit('created', 'porting', row.id, {}, { ...payload, client_id: clientId });
+      await logAudit('created', 'porting', row.id, {}, { ...payload, client_id: clientId, job_id: jobId });
       void queryClient.invalidateQueries({ queryKey: ['porting'] });
       return true;
     } catch (e) {
@@ -280,7 +281,7 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
             clientName(saved.clients, ''),
             profile?.full_name,
           );
-        const portOk = isInstall ? await createInstallPorting(clientId) : true;
+        const portOk = isInstall ? await createInstallPorting(clientId, saved.id) : true;
         const noteOk = typedNote ? await insertJobNote(saved.id, typedNote, user?.id) : true;
         noteFailed = !noteOk;
         // One toast: they stack in the same spot, so a second would hide the first

@@ -24,7 +24,7 @@ import {
   type ReviewForm,
 } from '../lib/dealImport';
 import { clientName, clientNameMatches } from '../lib/clientName';
-import { fmtDateTime } from '../lib/format';
+import { fmtDateTime, localYmd } from '../lib/format';
 import { isActiveStaff } from '../lib/roles';
 import { useToast } from '../state/ToastProvider';
 import type { DealBrand, DealType, HardwareMode } from '../lib/db.types';
@@ -83,6 +83,8 @@ export function QaImportReviewPage() {
   const fill = () => {
     if (!imp) return;
     const f = formFromExtracted(x, profiles);
+    // Approval is the day the paperwork reached QA triage, not the signed date on it
+    f.approval_date = localYmd(new Date(imp.received_at));
     // A renewal whose paperwork clearly matches one client starts on that client
     const top = matches[0];
     if (x.deal_type === 'renewal' && top && top.score >= 6) {

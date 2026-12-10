@@ -10,34 +10,44 @@ export interface NavItem {
   icon: string;
   /** Topbar heading — not always the same as the sidebar label. */
   title: string;
-  /** Sidebar group heading rendered above this item. */
-  group?: string;
+  /** Sidebar heading this item sits under. The heading shows above the first item of its group the user can see. */
+  group: string;
   /** Hidden from the sidebar when this returns false. */
   visible?: (p: Profile | null) => boolean;
   /** A count shown beside the label while it is above zero. */
   badge?: 'qaImports';
 }
 
-/** Order, labels, icons and topbar titles exactly as the single-file app had them. */
+/** Sidebar order, grouped under headings in the order work flows. */
 export const NAV: NavItem[] = [
   { path: '/', label: 'Dashboard', icon: 'ti-layout-dashboard', title: 'Dashboard', group: 'Main' },
-  { path: '/clients', label: 'Clients', icon: 'ti-users', title: 'Clients' },
-  { path: '/installs', label: 'New Installs', icon: 'ti-tool', title: 'New Installs' },
-  { path: '/service', label: 'Service Tickets', icon: 'ti-headset', title: 'Service Tickets' },
-  { path: '/porting', label: 'Porting', icon: 'ti-phone-outgoing', title: 'Porting' },
+  { path: '/clients', label: 'Clients', icon: 'ti-users', title: 'Clients', group: 'Main' },
   {
     path: '/qa-imports',
     label: 'QA Imports',
     icon: 'ti-file-import',
     title: 'QA booking imports',
+    group: 'Installs',
     visible: isAdminOrOps,
     badge: 'qaImports',
   },
+  {
+    path: '/install-tracker',
+    label: 'Install Tracker',
+    icon: 'ti-list-check',
+    title: 'Install tracker',
+    group: 'Installs',
+    visible: isAdminOrOps,
+  },
+  { path: '/installs', label: 'New Installs', icon: 'ti-tool', title: 'New Installs', group: 'Installs' },
+  { path: '/service', label: 'Service Tickets', icon: 'ti-headset', title: 'Service Tickets', group: 'Support' },
+  { path: '/porting', label: 'Porting', icon: 'ti-phone-outgoing', title: 'Porting', group: 'Support' },
   {
     path: '/complaints',
     label: 'Complaints',
     icon: 'ti-message-report',
     title: 'Complaints',
+    group: 'Support',
     visible: isAdminOrOps,
   },
   {
@@ -45,6 +55,7 @@ export const NAV: NavItem[] = [
     label: 'Call Stats',
     icon: 'ti-chart-bar',
     title: 'Sales call stats',
+    group: 'Calls',
     visible: isAdmin,
   },
   {
@@ -52,6 +63,7 @@ export const NAV: NavItem[] = [
     label: 'After Hours',
     icon: 'ti-moon',
     title: 'After hours calls',
+    group: 'Calls',
     visible: isAdmin,
   },
   {
@@ -62,7 +74,7 @@ export const NAV: NavItem[] = [
     group: 'Admin',
     visible: isAdmin,
   },
-  { path: '/audit', label: 'Audit Log', icon: 'ti-history', title: 'Audit log', visible: isAdmin },
+  { path: '/audit', label: 'Audit Log', icon: 'ti-history', title: 'Audit log', group: 'Admin', visible: isAdmin },
 ];
 
 /** Topbar heading for a path, including the routes that have no sidebar entry. */

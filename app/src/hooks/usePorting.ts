@@ -10,6 +10,32 @@ export interface PortingData {
   clients: ClientLite[];
 }
 
+export interface ClientInstall {
+  id: string;
+  status: string | null;
+  created_at: string;
+  due_date: string | null;
+}
+
+/** A client's installs, newest first, for linking a porting ticket to one. */
+export function useClientInstalls(clientId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['porting', 'installs', clientId],
+    enabled: !!clientId,
+    queryFn: async () => {
+      const { data, error } = await sb
+        .from('jobs')
+        .select('id,status,created_at,due_date')
+        .eq('client_id', clientId!)
+        .eq('type', 'New Install')
+        .eq('legacy', false)
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as ClientInstall[];
+    },
+  });
+}
+
 /** The Porting page's two requests, fired together as loadPorting did. */
 export function usePortingData() {
   return useQuery({

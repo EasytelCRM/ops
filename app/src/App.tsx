@@ -12,6 +12,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ClientsPage } from './pages/ClientsPage';
 import { ClientProfilePage } from './pages/ClientProfilePage';
 import { InstallsPage } from './pages/InstallsPage';
+import { InstallTrackerPage } from './pages/InstallTrackerPage';
 import { ServicePage } from './pages/ServicePage';
 import { PortingPage } from './pages/PortingPage';
 import { ComplaintsPage } from './pages/ComplaintsPage';
@@ -60,6 +61,14 @@ export function App() {
               <Route path="/clients" element={<ClientsPage />} />
               <Route path="/client/:id" element={<ClientProfilePage />} />
               <Route path="/installs" element={<InstallsPage />} />
+              <Route
+                path="/install-tracker"
+                element={
+                  <Guarded path="/install-tracker">
+                    <InstallTrackerPage />
+                  </Guarded>
+                }
+              />
               <Route path="/service" element={<ServicePage />} />
               <Route path="/porting" element={<PortingPage />} />
               <Route

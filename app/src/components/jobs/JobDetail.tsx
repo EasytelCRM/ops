@@ -6,6 +6,7 @@ import { StaffOptions } from '../StaffOptions';
 import { AssigneePicker } from '../AssigneePicker';
 import { SaveBar, ReadOnlyBar } from '../split/SplitView';
 import { JobNotes } from './JobNotes';
+import { InstallProgress } from '../installs/InstallProgress';
 import { NoteCompose } from '../notes/NoteCompose';
 import { setPane } from '../../lib/jobPanes';
 import type { JobForm, JobPane } from '../../lib/jobPanes';
@@ -68,8 +69,16 @@ export function JobDetail({
   const createdLock = !isAdmin(profile); // only admins can re-date a ticket or change who logged it
   // An admin's Edit on the Created line opens the two boxes, for this ticket only
   const showCreated = !createdLock && !!rec && createdOpen === rec.id;
-  // Only installs can be cancelled: it takes them off the client's services
-  const statuses = ['Pending', 'Incomplete', 'Complete', ...(isInstall ? ['Cancelled'] : [])];
+  // Only installs can be cancelled: it takes them off the client's services. A tracked
+  // install is never set Complete by hand: it completes itself once every step is done
+  // (the database refuses it too). One already Complete still shows it.
+  const autoComplete = isInstall && !rec?.legacy;
+  const statuses = [
+    'Pending',
+    'Incomplete',
+    ...(!autoComplete || rec?.status === 'Complete' ? ['Complete'] : []),
+    ...(isInstall ? ['Cancelled'] : []),
+  ];
 
   const typedNote = !draft && !!pane.noteInput.trim();
   const noteCount = notesLoading && !notes.length ? '…' : notes.length + ((rec?.job_notes || '').trim() ? 1 : 0);
@@ -174,6 +183,11 @@ export function JobDetail({
                   <option key={x}>{x}</option>
                 ))}
               </select>
+              {autoComplete && rec?.status !== 'Complete' && (
+                <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>
+                  Marked Complete automatically once every step is done.
+                </div>
+              )}
             </div>
 
             {!isInstall && (
@@ -390,6 +404,8 @@ export function JobDetail({
             )}
           </div>
         </div>
+
+        {!draft && isInstall && !rec!.legacy && <InstallProgress jobId={rec!.id} profiles={profiles} />}
       </div>
 
       {pane.error &&<div className="form-error">{pane.error}</div>}

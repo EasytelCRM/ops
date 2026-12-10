@@ -59,9 +59,10 @@ export function Sidebar({ open, onNavigate }: { open: boolean; onNavigate: () =>
         </div>
       </div>
       <nav>
-        {visible.map((item) => (
+        {visible.map((item, i) => (
           <Fragment key={item.path}>
-            {item.group && <div className="nav-label">{item.group}</div>}
+            {/* A heading above the first item of each group this user can see */}
+            {item.group !== visible[i - 1]?.group && <div className="nav-label">{item.group}</div>}
             <div
               className={`nav-item${isActive(item.path) ? ' active' : ''}`}
               data-page={item.path}
