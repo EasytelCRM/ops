@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { PortingRow } from './porting';
+import { linkedInstalls, type PortingRow } from './porting';
 
 /**
  * The Porting pane's state, held outside React for the same reason the job panes are:
@@ -9,8 +9,8 @@ import type { PortingRow } from './porting';
 
 export interface PortingForm {
   client_id: string;
-  /** The install this port is part of; '' for none. */
-  job_id: string;
+  /** The installs this port is part of: none, one, or several for a multi-site install. */
+  job_ids: string[];
   ticket_url: string;
   /** The ticket number as typed; 'TBC' is stored but shown blank. */
   phone_numbers: string;
@@ -72,7 +72,7 @@ export function formFromPorting(
 ): PortingForm {
   return {
     client_id: rec?.client_id ?? draftClient ?? '',
-    job_id: rec ? (rec.job_id ?? '') : (draftJob ?? ''),
+    job_ids: rec ? linkedInstalls(rec) : draftJob ? [draftJob] : [],
     ticket_url: rec?.ticket_url ?? '',
     phone_numbers: rec?.phone_numbers === 'TBC' ? '' : (rec?.phone_numbers ?? ''),
     losing_carrier: rec?.losing_carrier ?? '',

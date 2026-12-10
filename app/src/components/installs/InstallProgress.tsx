@@ -1,4 +1,4 @@
-import { useInstallProgress, useInstallStepActions } from '../../hooks/useInstallTracker';
+import { useInstallPortLinks, useInstallProgress, useInstallStepActions } from '../../hooks/useInstallTracker';
 import { currentStep, stepsOf } from '../../lib/installSteps';
 import { fmtDate } from '../../lib/format';
 import { isAdminOrOps } from '../../lib/roles';
@@ -16,7 +16,9 @@ export function InstallProgress({ jobId, profiles }: { jobId: string; profiles: 
   const { profile } = useAuth();
   const { data: row } = useInstallProgress(jobId);
   const { click, logTicket } = useInstallStepActions();
+  const { data: portLinks } = useInstallPortLinks();
   if (!row) return null;
+  const links = portLinks?.get(row.id) ?? [];
 
   const steps = stepsOf(row);
   const open = row.status === 'Pending' || row.status === 'Incomplete';
@@ -70,6 +72,7 @@ export function InstallProgress({ jobId, profiles }: { jobId: string; profiles: 
                   canTick={canTick}
                   profiles={profiles}
                   onToggle={() => click(row, s.k, steps)}
+                  links={links}
                 />
               )}
               <div style={{ minWidth: 0, opacity: s.state === 'skip' ? 0.5 : 1 }}>
@@ -80,7 +83,26 @@ export function InstallProgress({ jobId, profiles }: { jobId: string; profiles: 
                 >
                   {text}
                 </div>
-                {s.k === 'porting' && canTick && s.state !== 'done' && (
+                {/* Each ticket lodged in Assist, by REQ number */}
+                {s.k === 'porting' && links.length > 0 && s.state !== 'skip' && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2px 10px', fontSize: 11, marginTop: 2 }}>
+                    {links.map((l) => (
+                      <a
+                        key={l.id}
+                        href={l.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Open in Assist${l.phones ? ` · ${l.phones}` : ''}${l.status ? ` · ${l.status}` : ''}`}
+                        style={{ ...link, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 3 }}
+                      >
+                        {l.req ?? l.phones ?? 'Assist ticket'}
+                        <i className="ti ti-external-link" style={{ fontSize: 12 }} aria-hidden />
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {/* Not needed and Log ticket while nothing is lodged; Needed after all once cancelled */}
+                {s.k === 'porting' && canTick && (s.state === 'missed' || s.state === 'skip' || (s.state === 'todo' && !links.length)) && (
                   <div style={{ display: 'flex', gap: 10, fontSize: 11, marginTop: 2 }}>
                     {s.state === 'skip' ? (
                       <span style={link} onClick={() => click(row, s.k, steps)}>

@@ -175,7 +175,7 @@ export function jobDescription(x: ExtractedDeal, existingClient: boolean): strin
   if (x.voice?.kind) {
     lines.push(
       '',
-      `${x.voice.kind === 'nec' ? 'NEC' : 'Cisco'} Trunk Details: `,
+      `${x.voice.kind === 'nec' ? 'TIAB' : 'Cisco'} Trunk Details: `,
       `${x.voice.qty ?? '______'} ${x.voice.kind === 'nec' ? 'Lines' : 'Licenses'}`,
       `Trunk number: ${x.trunk_number ? compactNumber(x.trunk_number) : '______'}`,
       `Apps Included: ${na(x.apps)} `,

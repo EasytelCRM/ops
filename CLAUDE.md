@@ -21,7 +21,7 @@ CRM for a small Australian Telco. Vite + React 19 + TypeScript app in `app/` (Ta
   - `lib/` — helpers, Supabase client, `db.types.ts`
   - `state/` — React context (auth, modals, toasts, sync, topbar)
   - `nav.ts` — sidebar items, order, icons and topbar titles
-- **Don't restyle `src/styles/app.css`** — it's copied verbatim from the old app and is the contract. Write markup to fit the existing classes.
+- **Styling lives in `src/styles/app.css`, and it can be edited.** It began as a verbatim copy of the old app's stylesheet so the rebuild would look identical; that job is done (Dec 2026). Keep new styling consistent with it: use its CSS variables (`--accent`, `--border`, `--text3`, `--surface`…) so dark and light mode keep working, reuse existing classes and patterns before adding new ones (e.g. new multi-pickers follow the assignee picker), and keep inline styles for one-offs.
 - **Credentials** come from `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON` — `app/.env.local` locally (copy from `.env.example`), GitHub secrets in the deploy. Never hard-code them.
 - **Adding a field:** ALTER TABLE in Supabase → add to `lib/db.types.ts` → add modal input → add to the save payload → add to display. A new table also needs RLS policies (see the role model memory).
 - **Version** lives in `app/package.json` and feeds the topbar, the build and the update bar (`version.json`). The `.githooks/pre-commit` hook bumps it on commits that touch `app/` — but only if `git config core.hooksPath .githooks` is set on that machine; otherwise bump it by hand.

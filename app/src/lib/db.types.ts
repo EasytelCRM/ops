@@ -121,8 +121,6 @@ export type Job = ServiceFlags & {
   /** Installs carried over from the old client services: never a deal. */
   legacy: boolean | null;
   ticket_url: string | null;
-  /** The install this port is part of, if any (optional). Drives the Install Tracker's Porting step. */
-  job_id?: string | null;
   created_at: string | null;
   created_by?: string | null;
 };
@@ -149,10 +147,19 @@ export type Porting = {
   status: string | null;
   notes: string | null;
   ticket_url: string | null;
-  /** The install this port is part of, if any (optional). Drives the Install Tracker's Porting step. */
-  job_id?: string | null;
   created_at: string | null;
   created_by?: string | null;
+};
+
+/**
+ * Which installs a porting ticket belongs to: optional, and several for a multi-site
+ * install sharing one port. Drives the Install Tracker's Porting step.
+ */
+export type PortingInstall = {
+  porting_id: string;
+  job_id: string;
+  created_at: string;
+  created_by: string | null;
 };
 
 export type Complaint = {
@@ -455,6 +462,7 @@ export type Database = {
       deal_imports: Table<DealImport>;
       qa_inbox_status: Table<QaInboxStatus>;
       install_steps: Table<InstallStep, Pick<InstallStep, 'job_id' | 'step'> & Partial<InstallStep>>;
+      porting_installs: Table<PortingInstall, Pick<PortingInstall, 'porting_id' | 'job_id'> & Partial<PortingInstall>>;
       client_cred_history: Table<ClientCredHistory>;
     };
     Views: {

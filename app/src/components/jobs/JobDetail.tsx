@@ -1,6 +1,7 @@
 import { clientName } from '../../lib/clientName';
 import { useState, type ReactNode } from 'react';
 import { LegacyBadge, StatusBadge } from '../Badges';
+import { ServiceChip } from '../ServiceChip';
 import { TicketHeading } from '../Links';
 import { StaffOptions } from '../StaffOptions';
 import { AssigneePicker } from '../AssigneePicker';
@@ -177,17 +178,17 @@ export function JobDetail({
                 className="fi"
                 value={f.status}
                 disabled={ro}
+                title={
+                  autoComplete && rec?.status !== 'Complete'
+                    ? 'Marked Complete automatically once every step is done'
+                    : undefined
+                }
                 onChange={(e) => setField('status', e.target.value)}
               >
                 {statuses.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
               </select>
-              {autoComplete && rec?.status !== 'Complete' && (
-                <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>
-                  Marked Complete automatically once every step is done.
-                </div>
-              )}
             </div>
 
             {!isInstall && (
@@ -330,17 +331,9 @@ export function JobDetail({
                 </div>
                 <div className="form-group" style={{ gridColumn: '1/-1' }}>
                   <label className="lbl">Services sold</label>
-                  <div className="checkbox-group">
-                    {JOB_SVCS.map(([col, label]) => (
-                      <label className="checkbox-label" key={col}>
-                        <input
-                          type="checkbox"
-                          checked={f[col]}
-                          disabled={ro}
-                          onChange={(e) => setField(col, e.target.checked)}
-                        />{' '}
-                        {label}
-                      </label>
+                  <div className="svc-chips">
+                    {JOB_SVCS.map(([col]) => (
+                      <ServiceChip key={col} svc={col} checked={f[col]} disabled={ro} onChange={(on) => setField(col, on)} />
                     ))}
                   </div>
                 </div>

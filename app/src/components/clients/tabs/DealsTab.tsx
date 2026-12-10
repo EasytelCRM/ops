@@ -27,7 +27,7 @@ export function DealsTab({ deals }: { deals: Deal[] }) {
         const voice =
           d.voice_kind &&
           [
-            `${d.voice_qty ?? '?'} ${d.voice_kind === 'webex' ? 'Webex licence' : 'NEC user'}${d.voice_qty === 1 ? '' : 's'}`,
+            `${d.voice_qty ?? '?'} ${d.voice_kind === 'webex' ? 'Webex licence' : 'TIAB user'}${d.voice_qty === 1 ? '' : 's'}`,
             d.hunt_lines ? `${d.hunt_lines} hunt lines` : null,
             d.voice_total !== null ? `${fmtMoney(d.voice_total)}${d.discount ? ` less ${fmtMoney(d.discount)}` : ''}` : null,
             d.calls === 'unlimited' ? 'unlimited calls' : d.calls === 'allowance' ? `${fmtMoney(d.call_allowance)} call allowance` : null,

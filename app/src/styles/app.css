@@ -7,6 +7,8 @@
   --border: #e5e3dc; --border2: #d0cec6;
   --text: #1a1916; --text2: #6b6960; --text3: #9e9b93;
   --accent: #1a4f8a; --accent-light: #e8f0fa; --accent-text: #1a4f8a;
+  /* The lighter top of the glossy accent fill on ticked boxes and switches, and their glow */
+  --accent-hi: #3f78b8; --accent-glow: rgba(26, 79, 138, .28);
   --green: #2d6a2d; --green-light: #eaf3ea;
   --amber: #7a4a00; --amber-light: #fef3e2;
   --red: #8a1a1a; --red-light: #faeaea;
@@ -21,6 +23,7 @@ html.dark {
   --border: #2e2e2b; --border2: #3a3a36;
   --text: #e8e6e1; --text2: #9e9b93; --text3: #6b6960;
   --accent: #4a8fd4; --accent-light: #1a2d42; --accent-text: #7ab3e8;
+  --accent-hi: #7ab3e8; --accent-glow: rgba(74, 143, 212, .45);
   --green: #5a9e5a; --green-light: #1a2e1a;
   --amber: #c4903a; --amber-light: #2e2010;
   --red: #c46060; --red-light: #2e1a1a;
@@ -187,8 +190,73 @@ input[type=number].fi { -moz-appearance: textfield; }
 select.fi { cursor: pointer; }
 .form-error { font-size: 12px; color: var(--red); margin-top: 4px; }
 .checkbox-group { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
-.checkbox-label { display: flex; align-items: center; gap: 7px; font-size: 13px; cursor: pointer; }
-.checkbox-label input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; color: var(--text2); transition: color .15s; }
+/* A ticked option reads brighter and bolder than the ones around it */
+.checkbox-label:has(input:checked) { color: var(--text); font-weight: 500; }
+
+/* ============================================================
+   TICK BOXES, SWITCHES AND CHIPS
+   Every checkbox is a "gem": a glossy accent box with a white tick and a soft glow
+   when ticked. Add .switch for on/off settings. .svc-chip wraps a checkbox as a
+   service chip (Internet / Webex / NEC) coloured like the service badges.
+============================================================ */
+input[type=checkbox] {
+  -webkit-appearance: none; appearance: none; flex: none; margin: 0;
+  width: 18px; height: 18px; border-radius: 5px; vertical-align: middle; cursor: pointer;
+  border: 1.5px solid var(--border2); background-color: var(--surface);
+  background-repeat: no-repeat; background-position: center;
+  transition: border-color .15s, box-shadow .2s, background-color .15s, transform .1s;
+}
+input[type=checkbox]:hover:not(:disabled) { border-color: var(--accent); }
+input[type=checkbox]:active:not(:disabled) { transform: scale(.88); }
+input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input[type=checkbox]:disabled { cursor: default; opacity: .55; }
+input[type=checkbox]:checked {
+  border-color: transparent;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, var(--accent-hi), var(--accent));
+  background-size: 13px 13px, 100% 100%;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 2px 7px var(--accent-glow);
+}
+
+/* On/off settings */
+input[type=checkbox].switch {
+  width: 34px; height: 20px; border-radius: 10px; border: none;
+  background: radial-gradient(circle, #fff 0 6.5px, transparent 7.5px) 0 50% / 20px 20px no-repeat, var(--border2);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .18);
+  transition: background-position .2s cubic-bezier(.3, 1.4, .5, 1), box-shadow .2s;
+}
+input[type=checkbox].switch:checked {
+  background:
+    radial-gradient(circle, #fff 0 6.5px, transparent 7.5px) 14px 50% / 20px 20px no-repeat,
+    linear-gradient(160deg, var(--accent-hi), var(--accent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 2px 7px var(--accent-glow);
+}
+input[type=checkbox].switch:active:not(:disabled) { transform: none; }
+
+/* Service chips: the checkbox is hidden, the whole chip is the control */
+.svc-chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.svc-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border-radius: 20px;
+  border: 1px solid var(--border2); background: var(--surface); color: var(--text2);
+  font-size: 13px; cursor: pointer; user-select: none;
+  transition: background .15s, color .15s, border-color .15s, box-shadow .2s, transform .1s;
+}
+.svc-chip input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.svc-chip i { font-size: 15px; }
+.svc-chip:hover { border-color: var(--accent); }
+.svc-chip:active { transform: scale(.96); }
+.svc-chip:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.svc-chip:has(input:disabled) { cursor: default; opacity: .6; }
+.svc-chip:has(input:disabled):hover { border-color: var(--border2); }
+.svc-chip:has(input:checked) { font-weight: 500; }
+.svc-chip.internet:has(input:checked) { background: var(--green-light); color: var(--green); border-color: var(--green); }
+.svc-chip.webex:has(input:checked) { background: #2a1a3e; color: #b48ae0; border-color: #9b6dcc; }
+.svc-chip.nec:has(input:checked) { background: #1a2342; color: #7ab3e8; border-color: #4a8fd4; }
+@media (prefers-reduced-motion: reduce) {
+  input[type=checkbox], input[type=checkbox].switch, .svc-chip { transition: none; }
+}
 
 /* ============================================================
    MODAL
@@ -370,13 +438,32 @@ select.fi { cursor: pointer; }
 .jd-notes .jn-wrap > .jn-compose textarea, .jd-notes .jn-wrap > .jn-compose.big textarea { flex: 1; min-height: 120px; resize: none; }
 .port-body .checkbox-group { gap: 8px 14px; }
 .port-body > .port-notes-group { min-width: 0; margin-bottom: 0; }
+/* Install tracker: how many Assist tickets a Porting dot opens, and the list it opens */
+.dot-count {
+  position: absolute; top: -6px; right: -7px; min-width: 15px; height: 15px; padding: 0 3px;
+  border-radius: 8px; border: 1.5px solid var(--surface); background: var(--accent); color: #fff;
+  font-size: 9px; font-weight: 600; line-height: 1; display: flex; align-items: center; justify-content: center;
+}
+.port-status-link { cursor: pointer; transition: filter .15s; }
+.port-status-link i { font-size: 11px; }
+.port-status-link:hover, .port-status-link:focus-visible { filter: brightness(1.25); outline: none; text-decoration: underline; }
+.port-link-menu {
+  position: fixed; z-index: 1000; width: 210px; padding: 4px;
+  background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .22);
+}
+.port-link-menu a { display: block; padding: 6px 10px; border-radius: 6px; color: var(--text); text-decoration: none; font-size: 12px; text-align: left; }
+.port-link-menu a:hover, .port-link-menu a:focus-visible { background: var(--accent-light); outline: none; }
+.port-link-menu a > div:first-child { display: flex; align-items: center; gap: 4px; }
+.port-link-menu a i { margin-left: auto; color: var(--text3); font-size: 13px; }
+.port-link-menu .sub { font-size: 11px; color: var(--text3); }
+
 /* Assigned to: one chip per person, and a dropdown to add another */
-.assignee-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+.assignee-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
 .badge.assignee-chip { font-size: 12px; padding: 3px 5px 3px 9px; white-space: normal; }
 .assignee-chip button { display: flex; background: none; border: none; padding: 0 1px; cursor: pointer; color: inherit; font-size: 13px; opacity: 0.65; }
 .assignee-chip button:hover, .assignee-chip button:focus-visible { opacity: 1; }
 .assignee-none { font-size: 13px; color: var(--text3); padding: 6px 0; }
-.port-body .assignee-chips { margin-bottom: 4px; }
 .port-body .badge.assignee-chip { padding-top: 2px; padding-bottom: 2px; }
 .jd-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .jd-tab { padding: 6px 14px; font-size: 13px; font-weight: 500; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.15s; }

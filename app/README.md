@@ -1,9 +1,9 @@
 # Easytel CRM
 
 The live CRM at <https://easytelcrm.github.io/ops/>: a Vite + React + TypeScript port of
-the old single-file `index.html` app, built to look and behave identically to it. The
-stylesheet is copied over verbatim and the markup uses the same class names, so the CSS
-is the contract.
+the old single-file `index.html` app. It was built to look and behave identically to it
+(the stylesheet was copied over verbatim and the markup uses the same class names) and
+has grown well past it since.
 
 The root `index.html` is frozen as the rollback and nothing deploys it — see
 [Deploying](#deploying).
@@ -35,15 +35,17 @@ src/hooks/       data loading per table/area, dark mode, update check
 src/components/  auth screens, app shell, split view, and one folder per feature
                  (clients, jobs, porting, complaints, notes, users)
 src/pages/       one per route
-src/styles/      app.css — copied verbatim from index.html, do not restyle
+src/styles/      app.css — the CRM's stylesheet (began as index.html's, now edited freely)
 src/nav.ts       sidebar items, order, icons and topbar titles
 ```
 
 ## Decisions worth knowing
 
-**The stylesheet is frozen.** `src/styles/app.css` is lines 11–461 of `index.html`,
-unchanged. Markup is written to fit the existing classes rather than the other way round.
-If something looks off, the markup is wrong, not the CSS.
+**The stylesheet is no longer frozen.** `src/styles/app.css` started as lines 11–461 of
+`index.html`, unchanged, so the rebuild could be checked against the old app: if something
+looked off, the markup was wrong, not the CSS. With the rebuild done it is edited like any
+other file. Keep changes consistent: use its CSS variables (so dark and light mode keep
+working) and reuse existing classes and patterns before adding new ones.
 
 **Nav items are divs, not links.** The stylesheet has no anchor reset, so rendering
 `.nav-item` as an `<a>` picks up the browser's underline and the sidebar stops matching.

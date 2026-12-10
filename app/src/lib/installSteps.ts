@@ -62,7 +62,7 @@ export interface StepView extends StepDef {
 export function stepsOf(r: InstallTrackerRow): StepView[] {
   return INSTALL_STEPS.map((s): StepView => {
     if (s.k === 'provision' && !r.svc_webex && !r.svc_nec)
-      return { ...s, state: 'skip', at: null, by: null, hint: 'No Webex or NEC on this deal' };
+      return { ...s, state: 'skip', at: null, by: null, hint: 'No Webex or TIAB on this deal' };
     if (s.k === 'nbn' && !r.svc_internet)
       return { ...s, state: 'skip', at: null, by: null, hint: 'No Internet on this deal' };
     const done = r.steps?.[s.k];

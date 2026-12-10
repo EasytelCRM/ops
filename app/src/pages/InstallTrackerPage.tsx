@@ -1,9 +1,14 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SvcBadges } from '../components/Badges';
-import { BookedDate, StepDot } from '../components/installs/StepDot';
+import { BookedDate, PortingStatus, StepDot } from '../components/installs/StepDot';
 import { useProfiles } from '../hooks/useClients';
-import { useInstallStepActions, useInstallTracker, useRecentlyInstalled } from '../hooks/useInstallTracker';
+import {
+  useInstallPortLinks,
+  useInstallStepActions,
+  useInstallTracker,
+  useRecentlyInstalled,
+} from '../hooks/useInstallTracker';
 import { clientName } from '../lib/clientName';
 import { fmtDate } from '../lib/format';
 import { INSTALL_STEPS, STUCK_DAYS, daysSince, trackerItem, type TrackerItem } from '../lib/installSteps';
@@ -32,6 +37,7 @@ export function InstallTrackerPage() {
   const { data: done = [] } = useRecentlyInstalled();
   const { data: profiles = [] } = useProfiles();
   const { click } = useInstallStepActions();
+  const { data: portLinks } = useInstallPortLinks();
   const [filter, setFilter] = useState<Filter>('all');
 
   // Unbooked first (they need a date), then soonest install date. The rows arrive oldest
@@ -83,6 +89,9 @@ export function InstallTrackerPage() {
           <td key={s.k} style={{ textAlign: 'center', padding: '10px 4px' }}>
             {s.k === 'booked' ? (
               <BookedDate due={i.row.due_date} current={cur?.k === s.k} />
+            ) : s.k === 'porting' ? (
+              // The porting tickets' own status; changes only with the tickets themselves
+              <PortingStatus row={i.row} step={s} links={portLinks?.get(i.row.id) ?? []} />
             ) : (
               <StepDot
                 step={s}

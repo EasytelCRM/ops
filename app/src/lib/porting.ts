@@ -2,11 +2,17 @@ import { clientName } from './clientName';
 import { sb } from './supabase';
 import type { Porting } from './db.types';
 
-export const PORTING_SELECT = '*,clients(company,trading_name,account_number)';
+export const PORTING_SELECT = '*,clients(company,trading_name,account_number),porting_installs(job_id)';
 
 export type PortingRow = Porting & {
   clients: { company: string | null; trading_name: string | null; account_number: string | null } | null;
+  /** The installs this ticket is linked to (see PortingInstall). */
+  porting_installs?: { job_id: string }[];
 };
+
+/** The install ids a ticket is linked to. */
+export const linkedInstalls = (p: Pick<PortingRow, 'porting_installs'> | null | undefined) =>
+  (p?.porting_installs ?? []).map((l) => l.job_id);
 
 export const PORTING_STATUSES = ['Pending', 'Complete', 'Cancelled'] as const;
 

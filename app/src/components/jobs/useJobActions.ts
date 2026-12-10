@@ -134,14 +134,61 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
   };
 
   /**
+   * An open porting ticket linked to another open install of the client (another site of
+   * the same deal), newest first, or null.
+   */
+  const openSiblingPort = async (clientId: string, jobId: string) => {
+    const { data, error } = await sb
+      .from('porting_installs')
+      .select(
+        'porting:porting_id!inner(id,status,phone_numbers,client_id),job:job_id!inner(id,status,created_at,sites(name))',
+      )
+      .neq('job_id', jobId)
+      .eq('porting.client_id' as never, clientId as never)
+      .eq('porting.status' as never, 'Pending' as never);
+    if (error) throw error;
+    type Link = {
+      porting: { id: string; status: string | null; phone_numbers: string | null; client_id: string } | null;
+      job: { id: string; status: string | null; created_at: string; sites: { name: string | null } | null } | null;
+    };
+    const open = ((data ?? []) as unknown as Link[])
+      .filter(
+        (l) =>
+          l.porting?.client_id === clientId &&
+          l.porting.status === 'Pending' &&
+          (l.job?.status === 'Pending' || l.job?.status === 'Incomplete'),
+      )
+      .sort((a, b) => (b.job!.created_at || '').localeCompare(a.job!.created_at || ''));
+    const l = open[0];
+    return l ? { id: l.porting!.id, phone_numbers: l.porting!.phone_numbers, site: l.job!.sites?.name ?? null } : null;
+  };
+
+  /**
    * A new install always has numbers to port, so its porting ticket is logged up front.
    * Ticket number and carrier are not known yet: TBC plus a blank carrier, which the
    * Porting pane then insists on at the first save. It is linked to the install, for the
-   * Install Tracker. Never throws — the job is already saved, and a "Save failed" here
-   * would invite a retry that duplicates it.
+   * Install Tracker. Another site of the same deal usually shares the port: when the client
+   * already has an open porting ticket on another open install, staff can link this
+   * install to it instead of logging a second one. Never throws — the job is already
+   * saved, and a "Save failed" here would invite a retry that duplicates it.
    */
-  const createInstallPorting = async (clientId: string, jobId: string) => {
+  const createInstallPorting = async (clientId: string, jobId: string): Promise<'created' | 'linked' | false> => {
     try {
+      const shared = await openSiblingPort(clientId, jobId);
+      if (
+        shared &&
+        confirm(
+          `This client already has an open porting ticket (${shared.phone_numbers || 'TBC'}) for another install` +
+            `${shared.site ? ` (${shared.site})` : ''}.\n\nOK: use the same porting ticket for this install.\n` +
+            'Cancel: log a separate porting ticket.',
+        )
+      ) {
+        const { error } = await sb.from('porting_installs').insert({ porting_id: shared.id, job_id: jobId });
+        if (error) throw error;
+        await logAudit('created', 'porting_installs', shared.id, {}, { job_id: jobId });
+        void queryClient.invalidateQueries({ queryKey: ['porting'] });
+        return 'linked';
+      }
       const payload = {
         phone_numbers: 'TBC',
         losing_carrier: '',
@@ -152,13 +199,16 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
       };
       const { data: row, error } = await sb
         .from('porting')
-        .insert({ ...payload, client_id: clientId, job_id: jobId, created_by: user?.id })
-        .select('*,clients(company,trading_name,account_number)')
+        .insert({ ...payload, client_id: clientId, created_by: user?.id })
+        .select('id')
         .single();
       if (error) throw error;
-      await logAudit('created', 'porting', row.id, {}, { ...payload, client_id: clientId, job_id: jobId });
+      await logAudit('created', 'porting', row.id, {}, { ...payload, client_id: clientId });
+      const { error: linkError } = await sb.from('porting_installs').insert({ porting_id: row.id, job_id: jobId });
+      if (linkError) throw linkError;
+      await logAudit('created', 'porting_installs', row.id, {}, { job_id: jobId });
       void queryClient.invalidateQueries({ queryKey: ['porting'] });
-      return true;
+      return 'created';
     } catch (e) {
       console.warn('Install porting ticket failed:', e);
       return false;
@@ -287,7 +337,9 @@ export function useJobActions(kind: JobKind, data: JobsData | undefined, profile
         // One toast: they stack in the same spot, so a second would hide the first
         const done = [
           'Job logged',
-          isInstall && portOk && 'porting ticket created (TBC)',
+          isInstall &&
+            portOk &&
+            (portOk === 'linked' ? 'linked to the existing porting ticket' : 'porting ticket created (TBC)'),
           typedNote && noteOk && 'note added',
         ]
           .filter(Boolean)

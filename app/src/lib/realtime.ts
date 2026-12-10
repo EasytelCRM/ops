@@ -23,6 +23,7 @@ const AFFECTS: Record<string, string[]> = {
   porting: ['porting', 'client', 'installTracker'],
   // Install Tracker ticks (the database also adds and removes the automatic ones)
   install_steps: ['installTracker'],
+  porting_installs: ['porting', 'installTracker'],
   // Credential saves: the Credentials tab's history
   client_cred_history: ['credHistory'],
   complaints: ['complaints', 'client'],

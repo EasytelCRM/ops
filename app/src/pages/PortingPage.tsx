@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { PortingStatusBadge } from '../components/Badges';
 import { safeTicketUrl, TicketHeading } from '../components/Links';
 import { PortRow, ReadOnlyBar, SaveBar, SplitView } from '../components/split/SplitView';
+import { InstallLinkPicker } from '../components/porting/InstallLinkPicker';
 import { usePortingActions } from '../components/porting/usePortingActions';
 import { useClientInstalls, usePortingData } from '../hooks/usePorting';
 import { PORTING_STATUSES } from '../lib/porting';
@@ -79,13 +80,15 @@ export function PortingPage() {
   );
   const f = pane.form;
 
-  // The client's installs, for the Install picker. A new ticket for a client with just
-  // one open install is linked to it; it can still be set to none.
+  // The client's installs for the Installs picker, open ones first. A new ticket for a
+  // client with just one open install is linked to it; it can still be unlinked.
   const { data: installs } = useClientInstalls(f?.client_id);
-  const onlyOpen = (installs ?? []).filter((j) => j.status === 'Pending' || j.status === 'Incomplete');
+  const isOpen = (j: { status: string | null }) => j.status === 'Pending' || j.status === 'Incomplete';
+  const onlyOpen = (installs ?? []).filter(isOpen);
+  const installsOrdered = [...onlyOpen, ...(installs ?? []).filter((j) => !isOpen(j))];
   const autoJob = pane.draft && onlyOpen.length === 1 ? onlyOpen[0].id : null;
   useEffect(() => {
-    if (autoJob && !getPorting().form?.job_id) actions.setField('job_id', autoJob);
+    if (autoJob && !getPorting().form?.job_ids.length) actions.setField('job_ids', [autoJob]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoJob]);
 
@@ -210,7 +213,7 @@ export function PortingPage() {
                       value={f.client_id}
                       onChange={(e) => {
                         actions.setField('client_id', e.target.value);
-                        actions.setField('job_id', ''); // installs are per client
+                        actions.setField('job_ids', []); // installs are per client
                       }}
                     >
                       <option value="">— select client —</option>
@@ -223,25 +226,24 @@ export function PortingPage() {
                   </div>
                 )}
                 <div className="form-group" style={{ gridColumn: '1/-1' }}>
-                  <label className="lbl">Install</label>
-                  <select
-                    className="fi"
-                    value={f.job_id}
-                    disabled={!canEdit || !f.client_id}
-                    title="Optional. Link the port to the install it is part of, so the Install Tracker can follow it."
-                    onChange={(e) => actions.setField('job_id', e.target.value)}
+                  <label
+                    className="lbl"
+                    title="Optional. The install(s) this port is part of (both sites of a multi-site install can share one port), so the Install Tracker can follow it."
                   >
-                    <option value="">None: not part of an install</option>
-                    {(installs ?? []).map((j) => (
-                      <option key={j.id} value={j.id}>
-                        Install logged {fmtDate(j.created_at)} · {j.status}
-                        {j.due_date ? ` · due ${fmtDate(j.due_date)}` : ''}
-                      </option>
-                    ))}
-                    {f.job_id && installs && !installs.some((j) => j.id === f.job_id) && (
-                      <option value={f.job_id}>Linked install</option>
-                    )}
-                  </select>
+                    Installs
+                  </label>
+                  {f.client_id ? (
+                    <InstallLinkPicker
+                      installs={installsOrdered}
+                      value={f.job_ids}
+                      disabled={!canEdit}
+                      onChange={(ids) => actions.setField('job_ids', ids)}
+                    />
+                  ) : (
+                    <select className="fi" disabled>
+                      <option>— Pick a client first —</option>
+                    </select>
+                  )}
                 </div>
                 <div className="form-group" style={{ gridColumn: '1/-1' }}>
                   <label className="lbl">Ticket link</label>

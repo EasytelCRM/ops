@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { sb } from '../lib/supabase';
 import { useClients, useProfiles } from '../hooks/useClients';
 import { useClientSitesContacts, useDealImports } from '../hooks/useDealImports';
+import { ServiceChip } from '../components/ServiceChip';
 import { StaffOptions } from '../components/StaffOptions';
 import { ImportStatusBadge } from './QaImportsPage';
 import {
@@ -521,10 +522,10 @@ export function QaImportReviewPage() {
                   <StaffOptions profiles={profiles} selectedId={form.assigned_to} />
                 </select>
               </Field>
-              <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', marginBottom: 14 }}>
-                {check('svc_webex', 'Webex')}
-                {check('svc_nec', 'NEC')}
-                {check('svc_internet', 'Internet')}
+              <div className="svc-chips" style={{ marginBottom: 14 }}>
+                {(['svc_webex', 'svc_nec', 'svc_internet'] as const).map((k) => (
+                  <ServiceChip key={k} svc={k} checked={form[k] as boolean} onChange={(on) => set(k, on as never)} />
+                ))}
               </div>
               <div className="form-group">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
@@ -625,7 +626,7 @@ export function QaImportReviewPage() {
                       className={`filter-btn${form.voice_kind === k ? ' active' : ''}`}
                       onClick={() => set('voice_kind', k)}
                     >
-                      {k === 'webex' ? 'Webex' : k === 'nec' ? 'NEC' : 'None'}
+                      {k === 'webex' ? 'Webex' : k === 'nec' ? 'TIAB' : 'None'}
                     </button>
                   ))}
                 </div>

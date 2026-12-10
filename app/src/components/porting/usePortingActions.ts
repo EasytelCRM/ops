@@ -5,6 +5,7 @@ import { logAudit } from '../../lib/audit';
 import { safeTicketUrl } from '../Links';
 import {
   confirmPortingTicketNo,
+  linkedInstalls,
   reqFromTicketUrl,
   resolvePortingTicketNo,
   type PortingRow,
@@ -141,7 +142,6 @@ export function usePortingActions(data: PortingData | undefined) {
         port_time: f.port_time || null,
         status: f.status,
         notes: f.notes.trim() || null,
-        job_id: f.job_id || null,
       };
       let saved: PortingRow;
       if (rec) {
@@ -154,13 +154,11 @@ export function usePortingActions(data: PortingData | undefined) {
           port_time: rec.port_time,
           status: rec.status,
           notes: rec.notes,
-          job_id: rec.job_id ?? null,
         };
         const { error } = await sb.from('porting').update(payload).eq('id', rec.id);
         if (error) throw error;
         await logAudit('updated', 'porting', rec.id, oldData, payload);
         saved = { ...rec, ...payload };
-        toast('Porting ticket updated');
       } else {
         const { data: row, error } = await sb
           .from('porting')
@@ -170,8 +168,21 @@ export function usePortingActions(data: PortingData | undefined) {
         if (error) throw error;
         saved = row as unknown as PortingRow;
         await logAudit('created', 'porting', saved.id, {}, { ...payload, client_id: clientId });
-        toast('Porting ticket created');
       }
+      // The installs it is linked to: add the newly ticked, remove the unticked
+      const before = linkedInstalls(rec);
+      for (const job_id of f.job_ids.filter((j) => !before.includes(j))) {
+        const { error } = await sb.from('porting_installs').insert({ porting_id: saved.id, job_id });
+        if (error) throw error;
+        await logAudit('created', 'porting_installs', saved.id, {}, { job_id });
+      }
+      for (const job_id of before.filter((j) => !f.job_ids.includes(j))) {
+        const { error } = await sb.from('porting_installs').delete().eq('porting_id', saved.id).eq('job_id', job_id);
+        if (error) throw error;
+        await logAudit('deleted', 'porting_installs', saved.id, { job_id }, {});
+      }
+      saved = { ...saved, porting_installs: f.job_ids.map((job_id) => ({ job_id })) };
+      toast(rec ? 'Porting ticket updated' : 'Porting ticket created');
       setPorting({
         sel: saved.id,
         draft: false,

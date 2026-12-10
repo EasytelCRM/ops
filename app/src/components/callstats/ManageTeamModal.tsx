@@ -78,6 +78,7 @@ export function ManageTeamModal() {
               >
                 <input
                   type="checkbox"
+                  className="switch"
                   checked={u.sales}
                   disabled={setSales.isPending}
                   aria-label={`On the sales team: ${nameOf(u)}`}

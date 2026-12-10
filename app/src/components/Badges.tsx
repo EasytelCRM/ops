@@ -39,11 +39,11 @@ export function LegacyBadge({ legacy }: { legacy: boolean | null | undefined }) 
   return legacy ? <span className="badge badge-gray">Legacy</span> : null;
 }
 
-/** "Webex, NEC and Internet" — prose, for sentences rather than badges. */
+/** "Webex, TIAB and Internet" — prose, for sentences rather than badges. */
 export function svcLabel(c: ServiceFlags | null | undefined): string {
   const svcs: string[] = [];
   if (c?.svc_webex) svcs.push('Webex');
-  if (c?.svc_nec) svcs.push('NEC');
+  if (c?.svc_nec) svcs.push('TIAB');
   if (c?.svc_internet) svcs.push('Internet');
   if (!svcs.length) return '—';
   if (svcs.length === 1) return svcs[0];
@@ -65,7 +65,7 @@ export function SvcBadges({
   return (
     <>
       {services?.svc_webex && <span className={`${cls} badge-purple`}>Webex</span>}
-      {services?.svc_nec && <span className={`${cls} badge-nec`}>NEC</span>}
+      {services?.svc_nec && <span className={`${cls} badge-nec`}>TIAB</span>}
       {services?.svc_internet && (
         <span className={`${cls} badge-green`}>Internet{internetCount > 1 ? ` ×${internetCount}` : ''}</span>
       )}
@@ -75,7 +75,7 @@ export function SvcBadges({
 
 /**
  * What a client has, worked out from their installs; cancelled installs do not count.
- * Internet is counted (a line per site or deal); Webex and NEC are just yes or no.
+ * Internet is counted (a line per site or deal); Webex and TIAB are just yes or no.
  */
 export function ClientSvcBadges({ jobs }: { jobs: JobServices[] | null | undefined }) {
   const live = (jobs ?? []).filter((j) => j.type === 'New Install' && j.status !== 'Cancelled');

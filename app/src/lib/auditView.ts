@@ -12,7 +12,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   email: 'Email',
   svc_internet: 'Internet service',
   svc_webex: 'Webex service',
-  svc_nec: 'NEC service',
+  svc_nec: 'TIAB service',
   system_credentials: 'System credentials',
   cred_router: 'Router credentials',
   cred_phone_system: 'Phone system credentials',

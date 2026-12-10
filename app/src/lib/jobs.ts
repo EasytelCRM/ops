@@ -57,7 +57,7 @@ export const jobSubtitle = (j: JobRow | Job): string =>
 export const JOB_SVCS = [
   ['svc_internet', 'Internet'],
   ['svc_webex', 'Webex'],
-  ['svc_nec', 'NEC'],
+  ['svc_nec', 'TIAB'],
 ] as const;
 
 /** Techs only add notes to existing jobs. */

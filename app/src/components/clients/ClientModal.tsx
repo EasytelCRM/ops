@@ -418,6 +418,7 @@ export function ClientModal({
         <label className="checkbox-label" style={{ marginTop: 8 }}>
           <input
             type="checkbox"
+            className="switch"
             checked={hardwareOnly}
             onChange={(e) => toggleHardwareOnly(e.target.checked)}
           />{' '}
@@ -595,7 +596,7 @@ export function ClientModal({
       {isEdit && (
         <div className="form-group" style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <label className="checkbox-label">
-            <input type="checkbox" checked={cancelled} onChange={(e) => toggleCancelled(e.target.checked)} />{' '}
+            <input type="checkbox" className="switch" checked={cancelled} onChange={(e) => toggleCancelled(e.target.checked)} />{' '}
             Account cancelled
           </label>
           {cancelled && (

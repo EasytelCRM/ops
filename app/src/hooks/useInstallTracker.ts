@@ -64,6 +64,61 @@ export function useInstallProgress(jobId: string | null) {
   });
 }
 
+/** A porting ticket linked to an install that has its Assist link. */
+export type PortLink = {
+  id: string;
+  url: string;
+  /** "REQ0057872", read from the link; null if the link has none */
+  req: string | null;
+  status: string | null;
+  phones: string | null;
+  created_at: string;
+};
+
+/** The REQ number inside an Assist link, if there is one. */
+export const reqNumber = (url: string) => url.match(/REQ\d+/i)?.[0].toUpperCase() ?? null;
+
+/**
+ * Every install's linked porting tickets that have an Assist link (cancelled ones left out),
+ * by install id, newest ticket first. One small query serves the tracker and the pane.
+ */
+export function useInstallPortLinks() {
+  return useQuery({
+    queryKey: ['installTracker', 'portLinks'],
+    queryFn: async () => {
+      const { data, error } = await sb
+        .from('porting_installs')
+        .select('job_id,porting:porting_id!inner(id,ticket_url,status,phone_numbers,created_at)')
+        .not('porting.ticket_url' as never, 'is', null)
+        .neq('porting.status' as never, 'Cancelled' as never);
+      if (error) throw error;
+      type Row = {
+        job_id: string;
+        porting: { id: string; ticket_url: string | null; status: string | null; phone_numbers: string | null; created_at: string };
+      };
+      const byJob = new Map<string, PortLink[]>();
+      for (const r of (data ?? []) as unknown as Row[]) {
+        const url = r.porting.ticket_url?.trim();
+        if (!url) continue;
+        const list = byJob.get(r.job_id) ?? [];
+        const req = reqNumber(url);
+        const phones = r.porting.phone_numbers?.trim() || null;
+        list.push({
+          id: r.porting.id,
+          url,
+          req,
+          status: r.porting.status,
+          // Left out when someone typed the REQ number in as the phone numbers
+          phones: phones && phones.toUpperCase() !== req ? phones : null,
+          created_at: r.porting.created_at,
+        });
+        byJob.set(r.job_id, list);
+      }
+      for (const list of byJob.values()) list.sort((a, b) => b.created_at.localeCompare(a.created_at));      return byJob;
+    },
+  });
+}
+
 /**
  * Ticks and unticks the manual steps, and handles the Porting dot (admin and ops; RLS
  * enforces it).
@@ -122,11 +177,17 @@ export function useInstallStepActions() {
     if (!s || s.state === 'done') return;
     const reopen = s.state === 'skip';
     try {
-      let q = sb.from('porting').select('id,status').eq('job_id', row.id);
-      q = reopen ? q.eq('status', 'Cancelled') : q.not('status', 'in', '("Cancelled","Complete")');
-      const { data: tickets, error } = await q;
+      // The install's linked tickets, and which of them other installs share
+      const { data: links, error } = await sb
+        .from('porting_installs')
+        .select('porting:porting_id!inner(id,status,porting_installs(job_id))')
+        .eq('job_id', row.id);
       if (error) throw error;
-      const n = !tickets?.length
+      type Linked = { porting: { id: string; status: string | null; porting_installs: { job_id: string }[] } };
+      const tickets = ((links ?? []) as unknown as Linked[])
+        .map((l) => l.porting)
+        .filter((t) => (reopen ? t.status === 'Cancelled' : t.status !== 'Cancelled' && t.status !== 'Complete'));
+      const n = !tickets.length
         ? null
         : tickets.length === 1
           ? 'its porting ticket'
@@ -135,13 +196,17 @@ export function useInstallStepActions() {
         toast('No cancelled porting ticket found: log one from the Porting page', 'warn');
         return;
       }
+      const shared = tickets.some((t) => t.porting_installs.some((l) => l.job_id !== row.id));
       const completes = !reopen && tickPorting(steps);
       const ask = reopen
         ? `Porting needed after all for ${clientName(row)}? This reopens ${n} as Pending.`
         : `No port needed for ${clientName(row)}? ` +
           (n ? `This cancels ${n}.` : 'This logs a cancelled porting ticket as the record.') +
           (completes ? ' Every other step is done, so the install will be marked Complete.' : '');
-      if (!confirm(ask)) return;
+      const sharedNote = shared
+        ? `\n\nThe porting ticket is shared with another install of this client (another site), which will show this too.`
+        : '';
+      if (!confirm(ask + sharedNote)) return;
       if (!reopen && !n) {
         const payload = {
           phone_numbers: 'N/A',
@@ -151,14 +216,17 @@ export function useInstallStepActions() {
         };
         const { data: made, error: e } = await sb
           .from('porting')
-          .insert({ ...payload, client_id: row.client_id, job_id: row.id, created_by: user?.id })
+          .insert({ ...payload, client_id: row.client_id, created_by: user?.id })
           .select('id')
           .single();
         if (e) throw e;
-        await logAudit('created', 'porting', made.id, {}, { ...payload, client_id: row.client_id, job_id: row.id });
+        await logAudit('created', 'porting', made.id, {}, { ...payload, client_id: row.client_id });
+        const { error: le } = await sb.from('porting_installs').insert({ porting_id: made.id, job_id: row.id });
+        if (le) throw le;
+        await logAudit('created', 'porting_installs', made.id, {}, { job_id: row.id });
       } else {
         const to = reopen ? 'Pending' : 'Cancelled';
-        for (const t of tickets!) {
+        for (const t of tickets) {
           const { error: e } = await sb.from('porting').update({ status: to }).eq('id', t.id);
           if (e) throw e;
           await logAudit('updated', 'porting', t.id, { status: t.status }, { status: to });

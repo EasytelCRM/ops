@@ -15,6 +15,8 @@ export interface ClientInstall {
   status: string | null;
   created_at: string;
   due_date: string | null;
+  /** The site, which tells a multi-site install's jobs apart. */
+  sites: { name: string | null } | null;
 }
 
 /** A client's installs, newest first, for linking a porting ticket to one. */
@@ -25,13 +27,13 @@ export function useClientInstalls(clientId: string | null | undefined) {
     queryFn: async () => {
       const { data, error } = await sb
         .from('jobs')
-        .select('id,status,created_at,due_date')
+        .select('id,status,created_at,due_date,sites(name)')
         .eq('client_id', clientId!)
         .eq('type', 'New Install')
         .eq('legacy', false)
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as ClientInstall[];
+      return (data ?? []) as unknown as ClientInstall[];
     },
   });
 }

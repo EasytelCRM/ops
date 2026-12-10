@@ -113,6 +113,7 @@ function UserRow({
         {p.role !== 'wallboard' && (
           <input
             type="checkbox"
+            className="switch"
             checked={!!p.is_sales_rep}
             aria-label={`Sales rep: ${p.full_name ?? p.email ?? ''}`}
             title="Can be picked as a client's sales rep"
